@@ -11,3 +11,27 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+enum Role {
+  SUPERADMIN
+  USER
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  email               String   @unique
+  passwordHash        String
+  role                Role     @default(USER)
+  username            String?  @unique
+  isPublished         Boolean  @default(false)
+  mustChangePassword  Boolean  @default(true)
+  createdAt           DateTime @default(now())
+
+  profile Profile?
+}
+model Profile {
+  id       String  @id @default(cuid())
+  userId   String  @unique
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName String?
+  bio      String?
+}
