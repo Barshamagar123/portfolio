@@ -29,6 +29,7 @@ model User {
   suspendedAt         DateTime?
   mustChangePassword  Boolean  @default(true)
   createdAt           DateTime @default(now())
+  settings UserSettings?   // ← add this
 
   profile Profile?
 }
@@ -38,4 +39,28 @@ model Profile {
   user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   fullName String?
   bio      String?
+}
+model Theme {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  previewUrl  String?
+  templateKey String   @unique
+  isActive    Boolean  @default(true)
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  userSettings UserSettings[]
+}
+
+model UserSettings {
+  id           String  @id @default(cuid())
+  userId       String  @unique
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  themeId      String?
+  theme        Theme?  @relation(fields: [themeId], references: [id])
+  primaryColor String? @default("#000000")
+  font         String? @default("Inter")
+
+  @@index([themeId])
 }
