@@ -11,6 +11,6 @@ app.use(express.json())
 app.get('/', (_req, res) => res.json({ ok: true }))
 
 // Routes
-app.use('/api/auth', authRoutes)
+app.use('/api/superadmin', authRoutes)
 
 export default app
