@@ -4,7 +4,10 @@ import authRoutes from './modules/auth/auth.routes'
 import superadminRoutes from './modules/superadmin/superadmin.routes'
 const app = express()
 
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }))
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  credentials: true,
+}))
 app.use(express.json())
 
 // Health check
