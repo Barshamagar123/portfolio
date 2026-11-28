@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: 'home' },
   { href: '/admin/users', label: 'Users', icon: 'users' },
-  { href: '/admin/users/create', label: 'Create User', icon: 'plus' },
+  // { href: '/admin/users/create', label: 'Create User', icon: 'plus' },
   { href: '/admin/themes', label: 'Themes', icon: 'palette' },
 ]
 

@@ -5,6 +5,9 @@ import AdminLayout from './components/admin/AdminLayout'
 
 import Login from './pages/login/Login'
 import Dashboard from './pages/admin/Dashboard'
+import UsersList from './pages/admin/UsersList'
+import UserDetail from './pages/admin/UserDetail'
+import Themes from './pages/admin/Themes'
 
 
 export default function App() {
@@ -18,7 +21,9 @@ export default function App() {
             <Route element={<AdminLayout />}>
            
 <Route path='/admin' element={<Dashboard />} />
-
+ <Route path="/admin/users" element={<UsersList />} />
+              <Route path="/admin/users/:id" element={<UserDetail />} />
+              <Route path="/admin/themes" element={<Themes />} />
             </Route>
           </Route>
 
