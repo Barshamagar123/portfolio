@@ -1,16 +1,29 @@
-import React from 'react'
-import { BrowserRouter, Routes } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import ProtectedRoute from './components/ProtectedRoute'
+import AdminLayout from './components/superadmin/SuperAdminLayout'
 
-const App = () => {
+import Login from './pages/login/Login'
+
+
+export default function App() {
   return (
-    // <div>
-    //  <BrowserRouter>
-    //  <Routes>
-    //   <Route path='/' element={</Home >} />
-    //  </Routes>
-    //  </BrowserRouter>
-    // </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+
+          {/* Protected admin area */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AdminLayout />}>
+
+            </Route>
+          </Route>
+
+          <Route path="/" element={<Navigate to="/admin" replace />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
-
-export default App
