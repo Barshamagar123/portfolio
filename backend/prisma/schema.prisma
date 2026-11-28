@@ -23,6 +23,10 @@ model User {
   role                Role     @default(USER)
   username            String?  @unique
   isPublished         Boolean  @default(false)
+    isSuspended         Boolean  @default(false)   // ← ADD THIS
+ suspensionReason    String?   // ← NEW: why suspended
+  suspendedUntil      DateTime? // ← NEW: auto-lift time (null = permanent)
+  suspendedAt         DateTime?
   mustChangePassword  Boolean  @default(true)
   createdAt           DateTime @default(now())
 

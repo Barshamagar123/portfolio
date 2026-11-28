@@ -21,6 +21,9 @@ router.delete('/:id', c.deleteUserHandler)
 // POST   /api/superadmin/users/:id/suspend
 router.post('/:id/suspend', c.suspendUserHandler)
 
+// POST   /api/superadmin/users/:id/unsuspend    ← NEW
+router.post('/:id/unsuspend', c.unsuspendUserHandler)
+
 // POST   /api/superadmin/users/:id/reset-password
 router.post('/:id/reset-password', c.resetPasswordHandler)
 

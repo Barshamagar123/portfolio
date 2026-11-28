@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
 import { prisma } from '../../../config/prisma'
 
 // ─────────────────────────────────────────────
@@ -42,10 +43,11 @@ export async function createUserByAdmin(data: {
 }
 
 // ─────────────────────────────────────────────
-// LIST ALL USERS
+// LIST ALL USERS — only USER role (hides superadmins)
 // ─────────────────────────────────────────────
 export async function listUsers() {
   const users = await prisma.user.findMany({
+    where: { role: 'USER' }, // ← only regular users
     orderBy: { createdAt: 'desc' },
     include: { profile: true },
   })
@@ -57,6 +59,9 @@ export async function listUsers() {
     role: u.role,
     fullName: u.profile?.fullName ?? null,
     isPublished: u.isPublished,
+    isSuspended: u.isSuspended,
+    suspensionReason: u.suspensionReason,
+    suspendedUntil: u.suspendedUntil,
     mustChangePassword: u.mustChangePassword,
     createdAt: u.createdAt,
   }))
@@ -80,6 +85,9 @@ export async function getUserById(id: string) {
     fullName: user.profile?.fullName ?? null,
     bio: user.profile?.bio ?? null,
     isPublished: user.isPublished,
+    isSuspended: user.isSuspended,
+    suspensionReason: user.suspensionReason,
+    suspendedUntil: user.suspendedUntil,
     mustChangePassword: user.mustChangePassword,
     createdAt: user.createdAt,
   }
@@ -149,27 +157,90 @@ export async function deleteUser(id: string) {
 }
 
 // ─────────────────────────────────────────────
-// SUSPEND / UNSUSPEND USER
+// SUSPEND USER — with reason + duration
 // ─────────────────────────────────────────────
-// Note: We need a field to store suspension. Add to schema:
-//   isSuspended Boolean @default(false)
-// Then run: npx prisma migrate dev --name add_suspended
-export async function suspendUser(id: string, suspend: boolean = true) {
+export async function suspendUser(
+  id: string,
+  reason: string,
+  durationDays: number | null // null = permanent
+) {
   const user = await prisma.user.findUnique({ where: { id } })
   if (!user) throw new Error('USER_NOT_FOUND')
   if (user.role === 'SUPERADMIN') throw new Error('CANNOT_SUSPEND_SUPERADMIN')
+  if (!reason || reason.trim().length < 3) throw new Error('REASON_REQUIRED')
+
+  const suspendedUntil = durationDays
+    ? new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000)
+    : null
 
   const updated = await prisma.user.update({
     where: { id },
-    data: { isSuspended: suspend },
+    data: {
+      isSuspended: true,
+      suspensionReason: reason,
+      suspendedUntil,
+      suspendedAt: new Date(),
+    },
   })
 
   return {
     id: updated.id,
     email: updated.email,
     isSuspended: updated.isSuspended,
-    message: suspend ? 'User suspended' : 'User unsuspended',
+    suspensionReason: updated.suspensionReason,
+    suspendedUntil: updated.suspendedUntil,
+    message: durationDays
+      ? `User suspended for ${durationDays} day(s)`
+      : 'User suspended permanently',
   }
+}
+
+// ─────────────────────────────────────────────
+// UNSUSPEND USER
+// ─────────────────────────────────────────────
+export async function unsuspendUser(id: string) {
+  const user = await prisma.user.findUnique({ where: { id } })
+  if (!user) throw new Error('USER_NOT_FOUND')
+
+  const updated = await prisma.user.update({
+    where: { id },
+    data: {
+      isSuspended: false,
+      suspensionReason: null,
+      suspendedUntil: null,
+      suspendedAt: null,
+    },
+  })
+
+  return {
+    id: updated.id,
+    email: updated.email,
+    isSuspended: updated.isSuspended,
+    message: 'User unsuspended',
+  }
+}
+
+// ─────────────────────────────────────────────
+// AUTO-UNSUSPEND IF EXPIRED (used in auth login)
+// ─────────────────────────────────────────────
+export async function autoUnsuspendIfExpired(userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId } })
+  if (!user) return null
+  if (!user.isSuspended) return user
+  if (!user.suspendedUntil) return user // permanent — no auto-lift
+
+  if (new Date() >= user.suspendedUntil) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: {
+        isSuspended: false,
+        suspensionReason: null,
+        suspendedUntil: null,
+        suspendedAt: null,
+      },
+    })
+  }
+  return user
 }
 
 // ─────────────────────────────────────────────
@@ -204,7 +275,6 @@ export async function resendInvite(id: string) {
   const user = await prisma.user.findUnique({ where: { id } })
   if (!user) throw new Error('USER_NOT_FOUND')
 
-  // Generate a fresh temp password
   const newTempPassword = Math.random().toString(36).slice(-10) + 'A1!'
   const passwordHash = await bcrypt.hash(newTempPassword, 10)
 
@@ -225,23 +295,20 @@ export async function resendInvite(id: string) {
 // ─────────────────────────────────────────────
 // IMPERSONATE USER (superadmin logs in as them)
 // ─────────────────────────────────────────────
-import jwt from 'jsonwebtoken'
-
 export async function impersonateUser(id: string) {
   const user = await prisma.user.findUnique({ where: { id } })
   if (!user) throw new Error('USER_NOT_FOUND')
   if (user.role === 'SUPERADMIN') throw new Error('CANNOT_IMPERSONATE_SUPERADMIN')
 
-  // Sign a token AS the user, but mark it as impersonated
   const token = jwt.sign(
     {
       userId: user.id,
       role: user.role,
-      mustChangePassword: false, // superadmin bypasses forced change
+      mustChangePassword: false,
       impersonatedBy: 'SUPERADMIN',
     },
     process.env.JWT_SECRET!,
-    { expiresIn: '1h' } // short-lived
+    { expiresIn: '1h' }
   )
 
   return {

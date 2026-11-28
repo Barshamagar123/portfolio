@@ -34,7 +34,7 @@ export async function createUserHandler(req: AuthRequest, res: Response) {
 }
 
 // ─────────────────────────────────────────────
-// LIST USERS
+// LIST USERS (only regular users — superadmin hidden)
 // ─────────────────────────────────────────────
 export async function listUsersHandler(_req: AuthRequest, res: Response) {
   try {
@@ -94,18 +94,53 @@ export async function deleteUserHandler(req: AuthRequest, res: Response) {
 }
 
 // ─────────────────────────────────────────────
-// SUSPEND USER
+// SUSPEND USER (reason + duration)
 // ─────────────────────────────────────────────
 export async function suspendUserHandler(req: AuthRequest, res: Response) {
   try {
-    const suspend = req.body?.suspend !== false // default true
-    const result = await service.suspendUser(req.params.id, suspend)
+    const { reason, durationDays } = req.body
+
+    if (!reason)
+      return res.status(400).json({ error: 'Suspension reason is required' })
+
+    const allowedDurations = [1, 2, 5, 30, 90, 365]
+    if (
+      durationDays !== null &&
+      durationDays !== undefined &&
+      !allowedDurations.includes(durationDays)
+    ) {
+      return res.status(400).json({
+        error: `durationDays must be null (permanent) or one of: ${allowedDurations.join(', ')}`,
+      })
+    }
+
+    const result = await service.suspendUser(
+      req.params.id,
+      reason,
+      durationDays ?? null
+    )
     return res.json(result)
   } catch (err: any) {
     if (err.message === 'USER_NOT_FOUND')
       return res.status(404).json({ error: 'User not found' })
     if (err.message === 'CANNOT_SUSPEND_SUPERADMIN')
       return res.status(403).json({ error: 'Cannot suspend a superadmin' })
+    if (err.message === 'REASON_REQUIRED')
+      return res.status(400).json({ error: 'Suspension reason is required' })
+    return res.status(500).json({ error: 'Server error' })
+  }
+}
+
+// ─────────────────────────────────────────────
+// UNSUSPEND USER
+// ─────────────────────────────────────────────
+export async function unsuspendUserHandler(req: AuthRequest, res: Response) {
+  try {
+    const result = await service.unsuspendUser(req.params.id)
+    return res.json(result)
+  } catch (err: any) {
+    if (err.message === 'USER_NOT_FOUND')
+      return res.status(404).json({ error: 'User not found' })
     return res.status(500).json({ error: 'Server error' })
   }
 }
