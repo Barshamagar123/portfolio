@@ -45,7 +45,16 @@ model Profile {
   userId   String  @unique
   user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   fullName String?
+    age         Int?
+  location    String?
+  languages   String[]   @default([])
+  phone       String?
+photoUrl    String?
+  resumeUrl   String?
   bio      String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt @default(now())
 }
 model Theme {
   id          String   @id @default(cuid())
