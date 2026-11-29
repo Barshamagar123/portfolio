@@ -11,3 +11,14 @@ export function requireSuperadmin(
   }
   next()
 }
+
+export function requireUser(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) {
+  if (req.user?.role !== 'USER') {
+    return res.status(403).json({ error: 'Forbidden: user only' })
+  }
+  next()
+}

@@ -32,6 +32,13 @@ model User {
   settings UserSettings?   // ← add this
 
   profile Profile?
+   skills        Skill[]
+  experience    Experience[]
+  education     Education[]
+  projects      Project[]
+  socialLinks   SocialLink[]
+  
+  inquiries     Inquiry[]
 }
 model Profile {
   id       String  @id @default(cuid())
@@ -63,4 +70,68 @@ model UserSettings {
   font         String? @default("Inter")
 
   @@index([themeId])
+}
+model Skill {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name     String
+  level    String?
+  category String?
+}
+
+model Experience {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company     String
+  role        String
+  startDate   DateTime?
+  endDate     DateTime?
+  description String?
+}
+
+model Education {
+  id          String  @id @default(cuid())
+  userId      String
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution String
+  degree      String?
+  year        String?
+  description String?
+}
+
+model Project {
+  id          String  @id @default(cuid())
+  userId      String
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  imageUrl    String?
+  link        String?
+  tags        String[]
+}
+
+model SocialLink {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform String
+  url      String
+}
+
+model Inquiry {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  email       String
+  projectType String?
+  budget      String?
+  message     String
+  isRead      Boolean  @default(false)
+  isReplied   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
 }

@@ -2,7 +2,9 @@ import express from 'express'
 import cors from 'cors'
 import authRoutes from './modules/auth/auth.routes'
 import superadminRoutes from './modules/superadmin/superadmin.routes'
-
+import userRoutes from './modules/user/user.routes'
+import {auth} from './middleware/auth.middleware'
+import { requireUser } from './middleware/role.middleware'
 const app = express()
 
 app.use(cors({
@@ -14,22 +16,11 @@ app.use(express.json())
 // Health check
 app.get('/', (_req, res) => res.json({ ok: true }))
 
-// ─────────────────────────────────────────────
-// AUTH ROUTES (both superadmin + user login)
-// ─────────────────────────────────────────────
-// authRoutes contains:
-//   POST /superadmin/login  → /api/superadmin/login
-//   POST /login             → /api/login           ← user login
-//   POST /change-password   → /api/change-password
+
 app.use('/api', authRoutes)
 
-// ─────────────────────────────────────────────
-// SUPERADMIN ROUTES (users, stats, themes)
-// ─────────────────────────────────────────────
-// superadminRoutes contains:
-//   /users  → /api/superadmin/users
-//   /stats  → /api/superadmin/stats
-//   /themes → /api/superadmin/themes
+
 app.use('/api/superadmin', superadminRoutes)
+app.use('/api/user', auth, requireUser, userRoutes)
 
 export default app
