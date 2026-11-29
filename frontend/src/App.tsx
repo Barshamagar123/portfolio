@@ -8,6 +8,8 @@ import Dashboard from './pages/admin/Dashboard'
 import UsersList from './pages/admin/UsersList'
 import UserDetail from './pages/admin/UserDetail'
 import Themes from './pages/admin/Themes'
+import UserLogin from './pages/login/UserLogin'
+import ChangePassword from './pages/login/ChangePassword'
 
 
 export default function App() {
@@ -15,12 +17,14 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/admin/login" element={<Login />} />
+          <Route path='/login' element={<UserLogin />} />
+          <Route path='/change-password' element={<ChangePassword />} />
        {/* Protected admin area */}
           <Route element={<ProtectedRoute />}>
             <Route element={<AdminLayout />}>
            
-<Route path='/admin' element={<Dashboard />} />
+<Route path='/admin/dashboard' element={<Dashboard />} />
  <Route path="/admin/users" element={<UsersList />} />
               <Route path="/admin/users/:id" element={<UserDetail />} />
               <Route path="/admin/themes" element={<Themes />} />

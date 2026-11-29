@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-
-
-import api from '../api/axios'
+import { adminLogin as apiAdminLogin, userLogin as apiUserLogin } from '../api/auth'
 
 interface AuthContextType {
   role: string | null
   isAuthenticated: boolean
-  login: (email: string, password: string) => Promise<void>
+  mustChangePassword: boolean
+  adminLogin: (email: string, password: string) => Promise<void>
+  userLogin: (email: string, password: string) => Promise<void>
+  setTokenAndRole: (token: string, role: string, mustChangePassword: boolean) => void
   logout: () => void
   loading: boolean
 }
@@ -16,34 +17,62 @@ const AuthContext = createContext<AuthContextType | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<string | null>(null)
+  const [mustChangePassword, setMustChangePassword] = useState(false)
   const [loading, setLoading] = useState(true)
 
-  // On mount — restore auth from localStorage
   useEffect(() => {
     const token = localStorage.getItem('token')
     const savedRole = localStorage.getItem('role')
+    const mcp = localStorage.getItem('mustChangePassword') === 'true'
     if (token && savedRole) {
       setRole(savedRole)
+      setMustChangePassword(mcp)
     }
     setLoading(false)
   }, [])
 
-  async function login(email: string, password: string) {
-    const { data } = await api.post('/api/superadmin/login', { email, password })
-    localStorage.setItem('token', data.token)
-    localStorage.setItem('role', data.role)
-    setRole(data.role)
+  function storeAuth(token: string, newRole: string, mcp: boolean) {
+    localStorage.setItem('token', token)
+    localStorage.setItem('role', newRole)
+    localStorage.setItem('mustChangePassword', String(mcp))
+    setRole(newRole)
+    setMustChangePassword(mcp)
+  }
+
+  async function adminLogin(email: string, password: string) {
+    const data = await apiAdminLogin(email, password)
+    storeAuth(data.token, data.role, data.mustChangePassword)
+  }
+
+  async function userLogin(email: string, password: string) {
+    const data = await apiUserLogin(email, password)
+    storeAuth(data.token, data.role, data.mustChangePassword)
+  }
+
+  function setTokenAndRole(token: string, newRole: string, mcp: boolean) {
+    storeAuth(token, newRole, mcp)
   }
 
   function logout() {
     localStorage.removeItem('token')
     localStorage.removeItem('role')
+    localStorage.removeItem('mustChangePassword')
     setRole(null)
+    setMustChangePassword(false)
   }
 
   return (
     <AuthContext.Provider
-      value={{ role, isAuthenticated: !!role, login, logout, loading }}
+      value={{
+        role,
+        isAuthenticated: !!role,
+        mustChangePassword,
+        adminLogin,
+        userLogin,
+        setTokenAndRole,
+        logout,
+        loading,
+      }}
     >
       {children}
     </AuthContext.Provider>
