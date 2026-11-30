@@ -1,6 +1,5 @@
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { inputStyles } from '../styles/components'
-import { text } from '../styles/theme'
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
   label?: string
@@ -25,15 +24,15 @@ export default function Input({
   return (
     <div>
       {label && (
-        <label htmlFor={id} className={`block ${text.label} mb-1.5`}>
+        <label htmlFor={id} className="block text-[13px] font-medium text-[#171816] mb-2">
           {label}
-          {requiredMark && <span className="text-rose-500 ml-0.5">*</span>}
+          {requiredMark && <span className="text-[#C84444] ml-1">*</span>}
         </label>
       )}
 
       <div className="relative">
         {leftIcon && (
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#999994]">
             {leftIcon}
           </div>
         )}
@@ -53,8 +52,8 @@ export default function Input({
         )}
       </div>
 
-      {hint && !error && <p className={`${text.subtle} mt-1.5`}>{hint}</p>}
-      {error && <p className="text-sm text-rose-600 mt-1.5">{error}</p>}
+      {hint && !error && <p className="text-[12px] text-[#999994] mt-1.5">{hint}</p>}
+      {error && <p className="text-[13px] text-[#C84444] mt-1.5">{error}</p>}
     </div>
   )
 }

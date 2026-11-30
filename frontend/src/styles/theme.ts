@@ -1,93 +1,103 @@
-// Single source of truth for all design tokens.
-// Change a color here → the entire app updates.
+// Single source of truth — Portfolio design system
+// Warm, editorial, professional
+// Change a token here → entire app updates
 
 export const colors = {
-  // ─── Brand ───
-  primary: 'indigo',
-  primaryGradient: 'from-indigo-600 to-violet-600',
-  primaryHover: 'hover:bg-indigo-700',
-  primaryText: 'text-indigo-600',
-  primaryBg: 'bg-indigo-600',
-  primaryLight: 'bg-indigo-50',
-  primaryRing: 'ring-indigo-500',
-  primaryBorder: 'border-indigo-500',
+  // ─── Core surfaces ───
+  bg: 'bg-[#F5F4EF]',              // Warm Canvas
+  surface: 'bg-white',             // Pure White
+  surfaceMuted: 'bg-[#F5F4EF]',
+  dark: 'bg-[#171816]',            // Ink Black
+  darkSecondary: 'bg-[#333530]',   // Secondary Dark
+
+  // ─── Text ───
+  text: 'text-[#171816]',          // Ink Black
+  textMuted: 'text-[#777870]',     // Muted text
+  textSubtle: 'text-[#999994]',
+  textOnDark: 'text-[#F5F4EF]',
+  textOnDarkMuted: 'text-[#D8D7CF]',
+
+  // ─── Accent (Muted Olive) ───
+  accent: 'text-[#7C8066]',
+  accentBg: 'bg-[#7C8066]',
+  accentHover: 'hover:bg-[#6A6E55]',
+  accentBorder: 'border-[#7C8066]',
+  accentRing: 'ring-[#7C8066]',
+  accentLight: 'bg-[#F5F4EF]',
+
+  // ─── Borders ───
+  border: 'border-[#D8D7CF]',
+  borderDark: 'border-[#333530]',
+  borderHover: 'hover:border-[#171816]',
 
   // ─── Semantic ───
-  success: 'emerald',
-  successText: 'text-emerald-600',
-  successBg: 'bg-emerald-50',
-  successRing: 'ring-emerald-200',
+  success: 'text-[#27804B]',
+  successBg: 'bg-[#E8F3EC]',
+  successBorder: 'border-[#27804B]',
 
-  danger: 'rose',
-  dangerText: 'text-rose-600',
-  dangerBg: 'bg-rose-50',
-  dangerRing: 'ring-rose-200',
+  warning: 'text-[#D99A32]',
+  warningBg: 'bg-[#FCF3E5]',
+  warningBorder: 'border-[#D99A32]',
 
-  warning: 'amber',
-  warningText: 'text-amber-600',
-  warningBg: 'bg-amber-50',
-  warningRing: 'ring-amber-200',
-
-  info: 'sky',
-  infoText: 'text-sky-600',
-  infoBg: 'bg-sky-50',
-
-  neutral: 'slate',
-  neutralText: 'text-slate-600',
-  neutralBg: 'bg-slate-100',
-  neutralRing: 'ring-slate-200',
-
-  // ─── Surfaces ───
-  pageBg: 'bg-gradient-to-br from-slate-50 via-white to-indigo-50/40',
-  cardBg: 'bg-white',
-  cardBorder: 'border-slate-200/80',
-  cardBorderHover: 'hover:border-indigo-300',
+  danger: 'text-[#C84444]',
+  dangerBg: 'bg-[#F7EBEB]',
+  dangerBorder: 'border-[#C84444]',
 } as const
 
-export const gradients = {
-  brand: 'bg-gradient-to-r from-indigo-600 to-violet-600',
-  brandHover: 'hover:shadow-indigo-500/30',
-  brandLight: 'bg-gradient-to-br from-indigo-50 to-violet-50',
-  backdrop: 'bg-gradient-to-br from-slate-50 via-white to-indigo-50/40',
-  sidebar: 'bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950',
-  auth: 'bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-800',
+export const fonts = {
+  heading: 'font-[Manrope,sans-serif]',
+  body: 'font-[Inter,sans-serif]',
+  mono: 'font-[JetBrains_Mono,monospace]',
+} as const
+
+export const text = {
+  // Headings
+  hero: 'font-[Manrope,sans-serif] text-[clamp(48px,8vw,96px)] font-semibold leading-[1.05] tracking-[-0.03em] text-[#171816]',
+  h1: 'font-[Manrope,sans-serif] text-[clamp(32px,4vw,48px)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#171816]',
+  h2: 'font-[Manrope,sans-serif] text-[clamp(24px,3vw,32px)] font-semibold leading-[1.15] tracking-[-0.01em] text-[#171816]',
+  h3: 'font-[Manrope,sans-serif] text-[20px] font-semibold leading-[1.2] text-[#171816]',
+  h4: 'font-[Manrope,sans-serif] text-[16px] font-semibold leading-[1.3] text-[#171816]',
+
+  // Body
+  bodyLarge: 'text-[17px] leading-[1.6] text-[#171816]',
+  body: 'text-[15px] leading-[1.6] text-[#171816]',
+  muted: 'text-[14px] leading-[1.6] text-[#777870]',
+  subtle: 'text-[13px] leading-[1.5] text-[#999994]',
+  label: 'text-[14px] font-medium text-[#171816]',
+  meta: 'text-[13px] font-medium text-[#777870]',
+
+  // Mono (technical metadata)
+  metaMono: 'font-[JetBrains_Mono,monospace] text-[12px] leading-[1.4] tracking-[0.04em] uppercase text-[#7C8066]',
 } as const
 
 export const radius = {
-  sm: 'rounded-lg',
-  md: 'rounded-xl',
-  lg: 'rounded-2xl',
-  xl: 'rounded-3xl',
+  sm: 'rounded-[3px]',
+  md: 'rounded-[6px]',
+  lg: 'rounded-[8px]',
+  xl: 'rounded-[12px]',
   full: 'rounded-full',
 } as const
 
 export const shadows = {
+  none: 'shadow-none',
+  subtle: 'shadow-[0_1px_2px_rgba(23,24,22,0.04)]',
   sm: 'shadow-sm',
   md: 'shadow-md',
-  lg: 'shadow-lg',
-  xl: 'shadow-xl',
-  '2xl': 'shadow-2xl',
-  brand: 'shadow-lg shadow-indigo-500/20',
-  brandHover: 'hover:shadow-indigo-500/30',
-  card: 'shadow-sm shadow-slate-200/50',
-  cardHover: 'hover:shadow-lg hover:shadow-slate-200/60',
-} as const
-
-export const text = {
-  h1: 'text-3xl font-bold tracking-tight text-slate-900',
-  h2: 'text-2xl font-bold tracking-tight text-slate-900',
-  h3: 'text-lg font-semibold text-slate-900',
-  h4: 'text-base font-semibold text-slate-900',
-  body: 'text-sm text-slate-700',
-  muted: 'text-sm text-slate-500',
-  subtle: 'text-xs text-slate-400',
-  label: 'text-sm font-medium text-slate-700',
 } as const
 
 export const spacing = {
-  pagePadding: 'p-6 lg:p-10',
-  sectionGap: 'mb-8',
+  pagePadding: 'px-5 md:px-8 lg:px-16',
+  sectionPy: 'py-16 lg:py-[120px]',
+  container: 'max-w-[1280px] mx-auto',
   cardPadding: 'p-6',
   cardPaddingLg: 'p-6 lg:p-8',
-  cardGap: 'gap-5',
 } as const
+
+export const motion = {
+  fast: 'transition-all duration-150 ease-out',
+  base: 'transition-all duration-250 ease-out',
+  slow: 'transition-all duration-400 ease-out',
+} as const
+
+// ─── Page background ───
+export const pageBg = 'bg-[#F5F4EF]'

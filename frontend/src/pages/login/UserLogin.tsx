@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-
-import { gradients, text } from '../../styles/theme'
 import {
   MailIcon,
   LockIcon,
@@ -49,28 +47,35 @@ export default function UserLogin() {
   }
 
   return (
-    <div className={`min-h-screen flex ${gradients.backdrop}`}>
-      {/* ───── LEFT: Branding ───── */}
-      <div className={`hidden lg:flex lg:w-1/2 ${gradients.auth} text-white relative overflow-hidden`}>
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-300/20 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl" />
-        <div className="absolute top-1/3 left-1/4 w-72 h-72 bg-indigo-400/20 rounded-full blur-3xl" />
+    <div className="min-h-screen flex bg-[#F5F4EF]">
+      {/* ───── LEFT: Branding (Ink Black) ───── */}
+      <div className="hidden lg:flex lg:w-1/2 bg-[#171816] text-[#F5F4EF] relative overflow-hidden">
+        {/* Subtle olive-tinted accent */}
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#7C8066]/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#333530]/40 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl" />
 
         <div className="relative z-10 flex flex-col justify-between p-12 w-full">
+          {/* Logo */}
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-xl">P</span>
+            <div className="w-11 h-11 rounded-[6px] bg-[#F5F4EF] flex items-center justify-center">
+              <span className="text-[#171816] font-semibold text-xl font-[Manrope,sans-serif]">P</span>
             </div>
-            <span className="text-xl font-bold tracking-tight">PortfolioHub</span>
+            <span className="text-xl font-semibold tracking-tight font-[Manrope,sans-serif]">
+              PortfolioHub
+            </span>
           </div>
 
+          {/* Content */}
           <div className="max-w-md">
-            <h2 className="text-4xl font-bold leading-tight mb-5">
+            <p className="font-[JetBrains_Mono,monospace] text-[11px] uppercase tracking-wider text-[#7C8066] mb-4">
+              Portfolio Builder
+            </p>
+            <h2 className="text-[42px] font-semibold leading-[1.1] tracking-tight mb-5 font-[Manrope,sans-serif]">
               Build your portfolio.
               <br />
-              <span className="text-indigo-200">Tell your story.</span>
+              <span className="text-[#7C8066]">Tell your story.</span>
             </h2>
-            <p className="text-indigo-100 text-lg mb-10 leading-relaxed">
+            <p className="text-[#D8D7CF] text-[16px] mb-10 leading-relaxed">
               A modern portfolio platform for developers, designers, and creatives.
               Beautiful by default — no code required.
             </p>
@@ -82,20 +87,21 @@ export default function UserLogin() {
                 { icon: '📬', text: 'Get inquiries from future clients' },
               ].map((f) => (
                 <div key={f.text} className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-white/10 backdrop-blur flex items-center justify-center text-base flex-shrink-0">
+                  <div className="w-9 h-9 rounded-[6px] bg-[#7C8066]/20 flex items-center justify-center text-base flex-shrink-0">
                     {f.icon}
                   </div>
-                  <span className="text-indigo-50 text-sm">{f.text}</span>
+                  <span className="text-[#D8D7CF] text-[14px]">{f.text}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-indigo-200">
+          {/* Footer */}
+          <div className="flex items-center justify-between text-[13px] text-[#777870] font-[JetBrains_Mono,monospace]">
             <span>© 2026 PortfolioHub</span>
             <div className="flex gap-4">
-              <a href="#" className="hover:text-white transition">Privacy</a>
-              <a href="#" className="hover:text-white transition">Terms</a>
+              <a href="#" className="hover:text-[#F5F4EF] transition">Privacy</a>
+              <a href="#" className="hover:text-[#F5F4EF] transition">Terms</a>
             </div>
           </div>
         </div>
@@ -104,20 +110,32 @@ export default function UserLogin() {
       {/* ───── RIGHT: Form ───── */}
       <div className="flex-1 flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
+          {/* Mobile logo */}
           <div className="lg:hidden flex items-center justify-center gap-3 mb-10">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-              <span className="text-white font-bold text-xl">P</span>
+            <div className="w-11 h-11 rounded-[6px] bg-[#171816] flex items-center justify-center">
+              <span className="text-[#F5F4EF] font-semibold text-xl font-[Manrope,sans-serif]">P</span>
             </div>
-            <span className="text-xl font-bold text-slate-900">PortfolioHub</span>
+            <span className="text-xl font-semibold text-[#171816] font-[Manrope,sans-serif] tracking-tight">
+              PortfolioHub
+            </span>
           </div>
 
+          {/* Header */}
           <div className="mb-8">
-            <h1 className={text.h1}>Sign in</h1>
-            <p className={`${text.muted} mt-2`}>Welcome back — let's get you in.</p>
+            <p className="font-[JetBrains_Mono,monospace] text-[11px] uppercase tracking-wider text-[#7C8066] mb-3">
+              Sign In
+            </p>
+            <h1 className="font-[Manrope,sans-serif] text-[32px] font-semibold leading-[1.1] tracking-tight text-[#171816]">
+              Welcome back
+            </h1>
+            <p className="text-[15px] text-[#777870] mt-2">
+              Welcome back — let's get you in.
+            </p>
           </div>
 
+          {/* Error */}
           {error && (
-            <div className="mb-5 flex items-start gap-3 bg-rose-50 border border-rose-200 text-rose-700 p-3.5 rounded-xl text-sm">
+            <div className="mb-5 flex items-start gap-3 bg-[#F7EBEB] border border-[#C84444]/30 text-[#C84444] p-3.5 rounded-[6px] text-[14px]">
               <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -152,10 +170,10 @@ export default function UserLogin() {
           {/* Divider */}
           <div className="relative mb-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
+              <div className="w-full border-t border-[#D8D7CF]" />
             </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-3 text-slate-400 uppercase tracking-wider font-medium">
+            <div className="relative flex justify-center text-[11px]">
+              <span className="bg-[#F5F4EF] px-3 text-[#999994] uppercase tracking-wider font-[JetBrains_Mono,monospace]">
                 or with email
               </span>
             </div>
@@ -189,7 +207,7 @@ export default function UserLogin() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="text-slate-400 hover:text-slate-600 transition"
+                  className="text-[#777870] hover:text-[#171816] transition"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   <EyeIcon open={showPassword} />
@@ -204,16 +222,16 @@ export default function UserLogin() {
                   type="checkbox"
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="w-4 h-4 rounded-[3px] border-[#D8D7CF] text-[#7C8066] focus:ring-[#7C8066]"
                 />
-                <label htmlFor="remember" className="ml-2 text-sm text-slate-600">
+                <label htmlFor="remember" className="ml-2 text-[14px] text-[#777870]">
                   Remember me for 30 days
                 </label>
               </div>
               <button
                 type="button"
                 onClick={() => alert('Contact your admin to reset your password.')}
-                className="text-xs text-indigo-600 hover:text-indigo-700 font-medium"
+                className="text-[13px] text-[#7C8066] hover:text-[#171816] font-medium"
               >
                 Forgot?
               </button>
@@ -224,17 +242,17 @@ export default function UserLogin() {
             </Button>
           </form>
 
-          <p className="mt-8 text-center text-sm text-slate-500">
+          <p className="mt-8 text-center text-[14px] text-[#777870]">
             Don't have an account?{' '}
-            <a href="#" className="text-indigo-600 hover:text-indigo-700 font-medium">
+            <a href="#" className="text-[#7C8066] hover:text-[#171816] font-medium border-b border-transparent hover:border-[#171816] transition">
               Contact your admin
             </a>
           </p>
 
-          <p className="mt-4 text-center text-xs text-slate-400">
+          <p className="mt-4 text-center text-[12px] text-[#999994]">
             By signing in, you agree to our{' '}
-            <a href="#" className="hover:text-slate-600 underline">Terms</a> and{' '}
-            <a href="#" className="hover:text-slate-600 underline">Privacy Policy</a>.
+            <a href="#" className="hover:text-[#171816] underline">Terms</a> and{' '}
+            <a href="#" className="hover:text-[#171816] underline">Privacy Policy</a>.
           </p>
         </div>
       </div>

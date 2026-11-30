@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-
-
-import { gradients, text } from '../../styles/theme'
-import Button from '../../ui/Button'
+import { text, fonts } from '../../styles/theme'
 import Input from '../../ui/Input'
+import Button from '../../ui/Button'
 
-// ─── Small icons ───
+// ─── Icons ───
 const MailIcon = () => (
   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -57,14 +55,11 @@ export default function Login() {
 
   function validate(): boolean {
     const errs: { email?: string; password?: string } = {}
-
     if (!email.trim()) errs.email = 'Email is required'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       errs.email = 'Please enter a valid email address'
-
     if (!password) errs.password = 'Password is required'
     else if (password.length < 8) errs.password = 'Password must be at least 8 characters'
-
     setFieldErrors(errs)
     return Object.keys(errs).length === 0
   }
@@ -99,26 +94,27 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-br from-slate-50 to-blue-50">
-      {/* ───── LEFT: Branding ───── */}
-      <div
-        className={`hidden lg:flex lg:w-1/2 ${gradients.auth} text-white p-12 flex-col justify-between relative overflow-hidden`}
-      >
-        <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-400/20 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl" />
+    <div className="min-h-screen flex bg-[#F5F4EF]">
+      {/* ───── LEFT: Branding (Ink Black) ───── */}
+      <div className="hidden lg:flex lg:w-1/2 bg-[#171816] text-[#F5F4EF] p-12 flex-col justify-between relative overflow-hidden">
+        {/* Decorative subtle accents */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#7C8066]/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
-            <span className="text-indigo-600 font-bold text-xl">P</span>
+          <div className="w-10 h-10 bg-[#F5F4EF] rounded-[6px] flex items-center justify-center">
+            <span className="text-[#171816] font-semibold text-xl font-[Manrope,sans-serif]">P</span>
           </div>
-          <span className="text-xl font-bold">PortfolioHub</span>
+          <span className="text-xl font-semibold font-[Manrope,sans-serif] tracking-tight">PortfolioHub</span>
         </div>
 
         <div className="relative z-10 max-w-md">
-          <h2 className="text-4xl font-bold leading-tight mb-4">
+          <p className="font-[JetBrains_Mono,monospace] text-[11px] uppercase tracking-wider text-[#7C8066] mb-4">
+            Admin Panel
+          </p>
+          <h2 className="text-4xl font-semibold leading-[1.15] tracking-tight mb-5 font-[Manrope,sans-serif]">
             Manage your portfolio platform with confidence.
           </h2>
-          <p className="text-indigo-100 text-lg">
+          <p className="text-[#D8D7CF] text-[16px] leading-relaxed">
             Oversee users, themes, and analytics — all from one powerful superadmin panel.
           </p>
 
@@ -129,39 +125,51 @@ export default function Login() {
               'Real-time platform analytics',
             ].map((item) => (
               <div key={item} className="flex items-center gap-3">
-                <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
-                  <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                <div className="w-6 h-6 bg-[#7C8066]/20 rounded-full flex items-center justify-center flex-shrink-0">
+                  <svg className="w-3.5 h-3.5 text-[#7C8066]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <span className="text-indigo-50 text-sm">{item}</span>
+                <span className="text-[#D8D7CF] text-[14px]">{item}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative z-10 text-sm text-indigo-200">
-          © 2026 PortfolioHub. All rights reserved.
+        <div className="relative z-10 text-[13px] text-[#777870] font-[JetBrains_Mono,monospace]">
+          © 2026 PortfolioHub
         </div>
       </div>
 
       {/* ───── RIGHT: Form ───── */}
       <div className="flex-1 flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
+          {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8 justify-center">
-            <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-xl">P</span>
+            <div className="w-10 h-10 bg-[#171816] rounded-[6px] flex items-center justify-center">
+              <span className="text-[#F5F4EF] font-semibold text-xl font-[Manrope,sans-serif]">P</span>
             </div>
-            <span className="text-xl font-bold text-slate-900">PortfolioHub</span>
+            <span className="text-xl font-semibold text-[#171816] font-[Manrope,sans-serif] tracking-tight">
+              PortfolioHub
+            </span>
           </div>
 
+          {/* Header */}
           <div className="mb-8">
-            <h1 className={text.h1}>Welcome back</h1>
-            <p className={`${text.muted} mt-2`}>Sign in to your superadmin account</p>
+            <p className="font-[JetBrains_Mono,monospace] text-[11px] uppercase tracking-wider text-[#7C8066] mb-3">
+              Sign In
+            </p>
+            <h1 className="font-[Manrope,sans-serif] text-[32px] font-semibold leading-[1.1] tracking-tight text-[#171816]">
+              Welcome back
+            </h1>
+            <p className="text-[15px] text-[#777870] mt-2">
+              Sign in to your superadmin account
+            </p>
           </div>
 
+          {/* Error banner */}
           {error && (
-            <div className="mb-6 flex items-start gap-3 bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl text-sm">
+            <div className="mb-6 flex items-start gap-3 bg-[#F7EBEB] border border-[#C84444]/30 text-[#C84444] p-4 rounded-[6px] text-[14px]">
               <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -169,6 +177,7 @@ export default function Login() {
             </div>
           )}
 
+          {/* Form */}
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <Input
               id="email"
@@ -198,7 +207,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="text-slate-400 hover:text-slate-600"
+                  className="text-[#777870] hover:text-[#171816]"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   <EyeIcon open={showPassword} />
@@ -213,9 +222,9 @@ export default function Login() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
+                className="w-4 h-4 text-[#7C8066] border-[#D8D7CF] rounded-[3px] focus:ring-[#7C8066]"
               />
-              <label htmlFor="remember" className="ml-2 text-sm text-slate-600">
+              <label htmlFor="remember" className="ml-2 text-[14px] text-[#777870]">
                 Remember me for 30 days
               </label>
             </div>
@@ -225,14 +234,16 @@ export default function Login() {
             </Button>
           </form>
 
+          {/* Divider */}
           <div className="my-6 flex items-center">
-            <div className="flex-1 border-t border-slate-200" />
-            <span className="px-3 text-xs uppercase tracking-wider text-slate-400 bg-white">
+            <div className="flex-1 border-t border-[#D8D7CF]" />
+            <span className="px-3 font-[JetBrains_Mono,monospace] text-[11px] uppercase tracking-wider text-[#999994] bg-[#F5F4EF]">
               or continue with
             </span>
-            <div className="flex-1 border-t border-slate-200" />
+            <div className="flex-1 border-t border-[#D8D7CF]" />
           </div>
 
+          {/* Google */}
           <Button
             type="button"
             variant="secondary"
@@ -245,9 +256,10 @@ export default function Login() {
             Continue with Google
           </Button>
 
-          <p className="mt-8 text-center text-sm text-slate-500">
+          {/* Footer */}
+          <p className="mt-8 text-center text-[14px] text-[#777870]">
             Need help?{' '}
-            <a href="#" className="text-indigo-600 hover:text-indigo-700 font-medium">
+            <a href="#" className="text-[#7C8066] hover:text-[#171816] font-medium border-b border-transparent hover:border-[#171816] transition">
               Contact support
             </a>
           </p>

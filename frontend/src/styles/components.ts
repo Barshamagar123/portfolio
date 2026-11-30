@@ -1,44 +1,42 @@
-import { gradients, radius, shadows, colors } from './theme'
+import { colors, radius, shadows, motion } from './theme'
 
 export const buttonStyles = {
-  // Primary (gradient) — for main CTAs
-  primary: `inline-flex items-center justify-center gap-2 ${gradients.brand} text-white px-5 py-2.5 ${radius.md} text-sm font-semibold ${shadows.brand} ${gradients.brandHover} hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed transition-all`,
+  primary: `inline-flex items-center justify-center gap-2 bg-[#171816] text-[#F5F4EF] px-6 py-3 ${radius.md} text-[15px] font-medium ${motion.fast} hover:bg-[#333530] active:translate-y-[1px] disabled:opacity-50 disabled:cursor-not-allowed`,
 
-  // Secondary (outlined)
-  secondary: `inline-flex items-center justify-center gap-2 border border-slate-300 text-slate-700 px-5 py-2.5 ${radius.md} text-sm font-medium hover:bg-slate-50 disabled:opacity-50 transition`,
+  secondary: `inline-flex items-center justify-center gap-2 bg-transparent text-[#171816] px-6 py-3 ${radius.md} text-[15px] font-medium border border-[#D8D7CF] ${motion.fast} hover:border-[#171816] hover:bg-[#171816] hover:text-[#F5F4EF] disabled:opacity-50`,
 
-  // Ghost (text only)
-  ghost: `inline-flex items-center justify-center gap-2 text-slate-600 px-3 py-2 ${radius.md} text-sm font-medium hover:bg-slate-100 transition`,
+  accent: `inline-flex items-center justify-center gap-2 bg-[#7C8066] text-white px-6 py-3 ${radius.md} text-[15px] font-medium ${motion.fast} hover:bg-[#6A6E55] disabled:opacity-50`,
 
-  // Danger
-  danger: `inline-flex items-center justify-center gap-2 bg-rose-600 text-white px-5 py-2.5 ${radius.md} text-sm font-semibold hover:bg-rose-700 disabled:opacity-60 transition`,
+  ghost: `inline-flex items-center justify-center gap-2 text-[#171816] px-3 py-2 ${radius.md} text-[15px] font-medium border-b border-transparent ${motion.fast} hover:border-[#171816]`,
 
-  // Sizes
+  danger: `inline-flex items-center justify-center gap-2 bg-[#C84444] text-white px-6 py-3 ${radius.md} text-[15px] font-medium ${motion.fast} hover:bg-[#A83636] disabled:opacity-50`,
+
   sizes: {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-5 py-2.5 text-sm',
-    lg: 'px-6 py-3 text-base',
+    sm: 'px-3 py-1.5 text-[13px]',
+    md: 'px-6 py-3 text-[15px]',
+    lg: 'px-8 py-4 text-[16px]',
   },
 } as const
 
 export const inputStyles = {
-  base: `w-full px-3.5 py-2.5 border border-slate-300 ${radius.md} text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition`,
-  error: 'border-rose-300 focus:ring-rose-500',
+  base: `w-full px-4 py-3 border border-[#D8D7CF] ${radius.md} text-[15px] text-[#171816] placeholder-[#999994] bg-white ${motion.fast} focus:outline-none focus:border-[#171816] focus:ring-2 focus:ring-[#171816]/10`,
+  error: 'border-[#C84444] focus:border-[#C84444] focus:ring-[#C84444]/10',
   withIcon: 'pl-10',
   withIconRight: 'pr-12',
 } as const
 
 export const cardStyles = {
-  base: `${colors.cardBg} ${radius.lg} border ${colors.cardBorder} ${shadows.card}`,
-  hover: `${shadows.cardHover} hover:-translate-y-0.5 transition-all`,
+  base: 'bg-white border border-[#D8D7CF] rounded-[8px]',
+  hover: `${motion.base} hover:border-[#171816]`,
   padding: 'p-6',
   paddingLg: 'p-6 lg:p-8',
 } as const
 
 export const badgeStyles = {
-  success: `inline-flex items-center gap-1.5 px-2.5 py-1 ${radius.full} text-xs font-medium ${colors.successBg} ${colors.successText} ring-1 ${colors.successRing}`,
-  danger: `inline-flex items-center gap-1.5 px-2.5 py-1 ${radius.full} text-xs font-medium ${colors.dangerBg} ${colors.dangerText} ring-1 ${colors.dangerRing}`,
-  warning: `inline-flex items-center gap-1.5 px-2.5 py-1 ${radius.full} text-xs font-medium ${colors.warningBg} ${colors.warningText} ring-1 ${colors.warningRing}`,
-  neutral: `inline-flex items-center gap-1.5 px-2.5 py-1 ${radius.full} text-xs font-medium ${colors.neutralBg} ${colors.neutralText} ring-1 ${colors.neutralRing}`,
-  primary: `inline-flex items-center gap-1.5 px-2.5 py-1 ${radius.full} text-xs font-medium ${colors.primaryLight} ${colors.primaryText} ring-1 ring-indigo-200`,
+  primary: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[12px] font-medium bg-[#F5F4EF] text-[#171816] border border-[#D8D7CF]`,
+  success: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[12px] font-medium bg-[#E8F3EC] text-[#27804B] border border-[#27804B]/30`,
+  warning: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[12px] font-medium bg-[#FCF3E5] text-[#D99A32] border border-[#D99A32]/30`,
+  danger: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[12px] font-medium bg-[#F7EBEB] text-[#C84444] border border-[#C84444]/30`,
+  neutral: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[12px] font-medium bg-[#F5F4EF] text-[#777870] border border-[#D8D7CF]`,
+  dark: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[12px] font-medium bg-[#333530] text-[#F5F4EF] border border-[#333530]`,
 } as const
