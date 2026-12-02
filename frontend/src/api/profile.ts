@@ -1,9 +1,9 @@
 
-import axios from 'axios'
+import api from './axios'
 
-const API_URL = import.meta.env.VITE_API_URL
-
+// Profile response from backend
 export interface ProfileData {
+  id?: string
   fullName: string | null
   age: number | null
   location: string | null
@@ -17,35 +17,20 @@ export interface ProfileData {
   isProfileComplete: boolean
 }
 
+// Profile update request
 export interface UpdateProfileData {
-  fullName: string
+  fullName?: string
   age?: number | null
   location?: string
   languages?: string[]
-  bio: string
+  bio?: string
   phone?: string
   resumeUrl?: string | null
 }
 
-const profileApi = axios.create({
-  baseURL: `${API_URL}/profile`,
-})
-
-// Attach the existing login token to requests.
-// Change the storage key if your auth system uses another key.
-profileApi.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
-
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-
-  return config
-})
-
 // GET PROFILE
 export async function getProfile(): Promise<ProfileData> {
-  const response = await profileApi.get('/')
+  const response = await api.get<ProfileData>('/api/user/profile')
   return response.data
 }
 
@@ -53,6 +38,33 @@ export async function getProfile(): Promise<ProfileData> {
 export async function updateProfile(
   data: UpdateProfileData
 ): Promise<ProfileData> {
-  const response = await profileApi.put('/', data)
+  const response = await api.put<ProfileData>(
+    '/api/user/profile',
+    data
+  )
+  return response.data
+}
+
+// UPLOAD PROFILE PHOTO
+export async function uploadProfilePhoto(
+  file: File
+): Promise<{ message: string; photoUrl: string }> {
+  const formData = new FormData()
+  formData.append('photo', file)
+
+  const response = await api.post('/api/user/profile/photo', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  })
+
+  return response.data
+}
+
+// DELETE PROFILE PHOTO
+export async function deleteProfilePhoto(): Promise<{
+  message: string
+}> {
+  const response = await api.delete('/api/user/profile/photo')
   return response.data
 }

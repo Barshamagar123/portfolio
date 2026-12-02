@@ -1,13 +1,12 @@
 
 import { useEffect, useState } from 'react'
+import type { ChangeEvent, FormEvent, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
   getProfile,
   updateProfile,
 } from '../../api/profile'
-
-import type { ProfileData } from '../../api/profile'
 
 import {
   colors,
@@ -39,20 +38,39 @@ export default function ProfileSetup() {
     resumeUrl: '',
   })
 
-  // Load existing profile
+  // ==========================================
+  // LOAD PROFILE FROM DATABASE
+  // ==========================================
+
   useEffect(() => {
+    let isMounted = true
+
     async function loadProfile() {
       try {
-        const data: ProfileData = await getProfile()
+        setLoading(true)
+        setError('')
 
-        // If profile is already complete, go to dashboard
-        if (data.isProfileComplete) {
+        const data = await getProfile()
+
+        console.log('PROFILE RESPONSE:', data)
+        console.log(
+          'PROFILE COMPLETION:',
+          data.isProfileComplete
+        )
+
+        if (!isMounted) return
+
+        // If profile is already completed,
+        // redirect user to dashboard.
+        if (data.isProfileComplete === true) {
           navigate('/user/dashboard', {
             replace: true,
           })
           return
         }
 
+        // If profile is incomplete,
+        // load previously saved information.
         setForm({
           fullName: data.fullName ?? '',
           age: data.age?.toString() ?? '',
@@ -63,22 +81,33 @@ export default function ProfileSetup() {
           resumeUrl: data.resumeUrl ?? '',
         })
       } catch (err) {
-        console.error('Failed to load profile:', err)
+        console.error('PROFILE FETCH ERROR:', err)
 
-        setError(
-          'Unable to load your profile. Please try again.'
-        )
+        if (isMounted) {
+          setError(
+            'Unable to load your profile. Please try again.'
+          )
+        }
       } finally {
-        setLoading(false)
+        if (isMounted) {
+          setLoading(false)
+        }
       }
     }
 
     loadProfile()
+
+    return () => {
+      isMounted = false
+    }
   }, [navigate])
 
-  // Handle input changes
+  // ==========================================
+  // HANDLE INPUT CHANGES
+  // ==========================================
+
   function handleChange(
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
     const { name, value } = e.target
 
@@ -88,9 +117,12 @@ export default function ProfileSetup() {
     }))
   }
 
-  // Submit profile
+  // ==========================================
+  // SUBMIT PROFILE
+  // ==========================================
+
   async function handleSubmit(
-    e: React.FormEvent<HTMLFormElement>
+    e: FormEvent<HTMLFormElement>
   ) {
     e.preventDefault()
 
@@ -98,7 +130,10 @@ export default function ProfileSetup() {
     setSuccess('')
 
     // Validate required fields
-    if (!form.fullName.trim() || !form.bio.trim()) {
+    if (
+      !form.fullName.trim() ||
+      !form.bio.trim()
+    ) {
       setError('Full name and bio are required.')
       return
     }
@@ -110,9 +145,11 @@ export default function ProfileSetup() {
 
     if (
       ageValue !== null &&
-      (!Number.isInteger(ageValue) ||
+      (
+        !Number.isInteger(ageValue) ||
         ageValue < 13 ||
-        ageValue > 120)
+        ageValue > 120
+      )
     ) {
       setError('Age must be between 13 and 120.')
       return
@@ -123,14 +160,17 @@ export default function ProfileSetup() {
       form.resumeUrl.trim() &&
       !/^https?:\/\//i.test(form.resumeUrl.trim())
     ) {
-      setError('Resume URL must start with http:// or https://')
+      setError(
+        'Resume URL must start with http:// or https://'
+      )
       return
     }
 
-    setSaving(true)
-
     try {
-      const savedProfile = await updateProfile({
+      setSaving(true)
+
+      // STEP 1: SAVE PROFILE TO DATABASE
+      await updateProfile({
         fullName: form.fullName.trim(),
         bio: form.bio.trim(),
         age: ageValue,
@@ -143,20 +183,30 @@ export default function ProfileSetup() {
         resumeUrl: form.resumeUrl.trim() || null,
       })
 
-      // Check completion using backend response
-      if (savedProfile.isProfileComplete) {
+      // STEP 2: FETCH PROFILE AGAIN
+      // This verifies the actual saved database data.
+      const savedProfile = await getProfile()
+
+      console.log(
+        'SAVED PROFILE RESPONSE:',
+        savedProfile
+      )
+
+      // STEP 3: CHECK COMPLETION
+      if (savedProfile.isProfileComplete === true) {
         setSuccess('Profile completed successfully!')
 
+        // STEP 4: GO TO DASHBOARD
         navigate('/user/dashboard', {
           replace: true,
         })
       } else {
         setError(
-          'Please complete your full name and bio.'
+          'Your profile is still incomplete. Please check your full name and bio.'
         )
       }
     } catch (err: unknown) {
-      console.error('Profile update failed:', err)
+      console.error('PROFILE UPDATE ERROR:', err)
 
       if (
         typeof err === 'object' &&
@@ -178,21 +228,26 @@ export default function ProfileSetup() {
           'Failed to save your profile. Please try again.'
         )
       } else {
-        setError('Something went wrong. Please try again.')
+        setError(
+          'Something went wrong. Please try again.'
+        )
       }
     } finally {
       setSaving(false)
     }
   }
 
-  // Reusable field label
+  // ==========================================
+  // REUSABLE FIELD LABEL
+  // ==========================================
+
   function FieldLabel({
     htmlFor,
     children,
     required = false,
   }: {
     htmlFor: string
-    children: React.ReactNode
+    children: ReactNode
     required?: boolean
   }) {
     return (
@@ -201,6 +256,7 @@ export default function ProfileSetup() {
         className={`${text.label} mb-2 block`}
       >
         {children}
+
         {required && (
           <span className={`ml-1 ${colors.danger}`}>
             *
@@ -210,7 +266,10 @@ export default function ProfileSetup() {
     )
   }
 
-  // Loading screen
+  // ==========================================
+  // LOADING SCREEN
+  // ==========================================
+
   if (loading) {
     return (
       <div
@@ -223,11 +282,15 @@ export default function ProfileSetup() {
     )
   }
 
+  // ==========================================
+  // PROFILE SETUP PAGE
+  // ==========================================
+
   return (
     <div className={`min-h-screen ${colors.bg} px-5 py-12`}>
       <div className="mx-auto max-w-2xl">
 
-        {/* Header */}
+        {/* HEADER */}
         <div className="mb-8">
           <p className={text.metaMono}>
             PROFILE SETUP
@@ -242,7 +305,7 @@ export default function ProfileSetup() {
           </p>
         </div>
 
-        {/* Profile Form */}
+        {/* PROFILE FORM */}
         <form
           onSubmit={handleSubmit}
           className={`
@@ -253,7 +316,7 @@ export default function ProfileSetup() {
           `}
         >
 
-          {/* Full Name */}
+          {/* FULL NAME */}
           <div>
             <FieldLabel htmlFor="fullName" required>
               Full Name
@@ -271,7 +334,7 @@ export default function ProfileSetup() {
             />
           </div>
 
-          {/* Bio */}
+          {/* BIO */}
           <div>
             <FieldLabel htmlFor="bio" required>
               Professional Bio
@@ -289,7 +352,7 @@ export default function ProfileSetup() {
             />
           </div>
 
-          {/* Age */}
+          {/* AGE */}
           <div>
             <FieldLabel htmlFor="age">
               Age
@@ -308,7 +371,7 @@ export default function ProfileSetup() {
             />
           </div>
 
-          {/* Location */}
+          {/* LOCATION */}
           <div>
             <FieldLabel htmlFor="location">
               Location
@@ -325,7 +388,7 @@ export default function ProfileSetup() {
             />
           </div>
 
-          {/* Languages */}
+          {/* LANGUAGES */}
           <div>
             <FieldLabel htmlFor="languages">
               Languages
@@ -346,7 +409,7 @@ export default function ProfileSetup() {
             </p>
           </div>
 
-          {/* Phone */}
+          {/* PHONE */}
           <div>
             <FieldLabel htmlFor="phone">
               Phone Number
@@ -363,7 +426,7 @@ export default function ProfileSetup() {
             />
           </div>
 
-          {/* Resume URL */}
+          {/* RESUME URL */}
           <div>
             <FieldLabel htmlFor="resumeUrl">
               Resume URL
@@ -380,7 +443,7 @@ export default function ProfileSetup() {
             />
           </div>
 
-          {/* Error Message */}
+          {/* ERROR MESSAGE */}
           {error && (
             <div
               className={`
@@ -393,7 +456,7 @@ export default function ProfileSetup() {
             </div>
           )}
 
-          {/* Success Message */}
+          {/* SUCCESS MESSAGE */}
           {success && (
             <div
               className={`
@@ -406,7 +469,7 @@ export default function ProfileSetup() {
             </div>
           )}
 
-          {/* Submit Button */}
+          {/* SUBMIT BUTTON */}
           <button
             type="submit"
             disabled={saving}
