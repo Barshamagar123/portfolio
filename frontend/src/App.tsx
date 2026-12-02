@@ -15,6 +15,7 @@ import ChangePassword from './pages/login/ChangePassword'
 
 import UserDashboard from './pages/user/Dashboard'
 import ProfileSetup from './pages/user/ProfileSetup'
+import ProfileDetails from './pages/user/ProfileDetails'
 
 export default function App() {
   return (
@@ -41,8 +42,12 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRole="USER" />}>
             <Route element={<UserLayout />}>
               <Route
-                path="/profile/setup"
+                path="/user/profile/setup"
                 element={<ProfileSetup />}
+              />
+              <Route 
+              path="/user/profile/details"
+              element={<ProfileDetails />} 
               />
 
               <Route

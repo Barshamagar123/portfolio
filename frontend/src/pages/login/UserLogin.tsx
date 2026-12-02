@@ -69,7 +69,7 @@ export default function UserLogin() {
       if (profile.isProfileComplete === true) {
         navigate('/user/dashboard', { replace: true })
       } else {
-        navigate('/profile/setup', { replace: true })
+        navigate('/user/profile/setup', { replace: true })
       }
 
     } catch (err: any) {

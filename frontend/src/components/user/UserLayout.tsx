@@ -4,7 +4,7 @@ import { colors, fonts, radius, motion } from '../../styles/theme'
 
 const NAV = [
   { href: '/user/dashboard', label: 'Dashboard', icon: '◉' },
-  { href: '/user/profile', label: 'Profile', icon: '◐' },
+  { href: '/user/profile/details', label: 'Profile', icon: '◐' },
   { href: '/user/skills', label: 'Skills', icon: '◑' },
   { href: '/user/experience', label: 'Experience', icon: '◒' },
   { href: '/user/education', label: 'Education', icon: '◓' },
