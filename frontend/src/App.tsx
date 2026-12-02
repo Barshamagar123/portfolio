@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminLayout from './components/admin/AdminLayout'
+import UserLayout from './components/user/UserLayout'
 
 import Login from './pages/login/Login'
 import Dashboard from './pages/admin/Dashboard'
@@ -10,28 +11,39 @@ import UserDetail from './pages/admin/UserDetail'
 import Themes from './pages/admin/Themes'
 import UserLogin from './pages/login/UserLogin'
 import ChangePassword from './pages/login/ChangePassword'
-
+import UserDashboard from './pages/user/Dashboard'
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* ─── Public auth pages ─── */}
           <Route path="/admin/login" element={<Login />} />
-          <Route path='/login' element={<UserLogin />} />
-          <Route path='/change-password' element={<ChangePassword />} />
-       {/* Protected admin area */}
-          <Route element={<ProtectedRoute />}>
+          <Route path="/login" element={<UserLogin />} />
+          <Route path="/change-password" element={<ChangePassword />} />
+
+          {/* ─── Protected admin area ─── */}
+          <Route element={<ProtectedRoute allowedRole="SUPERADMIN" />}>
             <Route element={<AdminLayout />}>
-           
-<Route path='/admin/dashboard' element={<Dashboard />} />
- <Route path="/admin/users" element={<UsersList />} />
+              <Route path="/admin" element={<Dashboard />} />
+              <Route path="/admin/dashboard" element={<Dashboard />} />
+              <Route path="/admin/users" element={<UsersList />} />
               <Route path="/admin/users/:id" element={<UserDetail />} />
               <Route path="/admin/themes" element={<Themes />} />
             </Route>
           </Route>
 
-          <Route path="/" element={<Navigate to="/admin" replace />} />
+          {/* ─── Protected user area ─── */}
+          <Route element={<ProtectedRoute allowedRole="USER" />}>
+            <Route element={<UserLayout />}>
+              <Route path="/user/dashboard" element={<UserDashboard />} />
+              {/* Add more user routes here as you build them */}
+            </Route>
+          </Route>
+
+          {/* ─── Fallbacks ─── */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
