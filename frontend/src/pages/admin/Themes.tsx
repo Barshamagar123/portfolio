@@ -7,6 +7,7 @@ import {
 } from '../../api/themes'
 import ThemeModal from '../../components/admin/ThemeModal'
 import ConfirmDialog from '../../components/admin/ConfirmDialog'
+import { colors, fonts, text, radius, motion, spacing } from '../../styles/theme'
 
 export default function Themes() {
   const [themes, setThemes] = useState<Theme[]>([])
@@ -94,23 +95,23 @@ export default function Themes() {
   }
 
   return (
-    <div className="px-6 lg:px-10 py-8 lg:py-12 max-w-[1400px] mx-auto">
+    <div className={`${spacing.pagePadding} ${spacing.sectionPy} ${spacing.container}`}>
       {/* Header */}
-      <div className="mb-10 pb-8 border-b border-[#D8D7CF] flex items-start justify-between flex-wrap gap-4">
+      <div className={`mb-10 pb-8 border-b border-[#D8D7CF] flex items-start justify-between flex-wrap gap-4`}>
         <div>
-          <p className="font-[JetBrains_Mono,monospace] text-[11px] uppercase tracking-wider text-[#7C8066] mb-2">
+          <p className={`${fonts.mono} text-[11px] uppercase tracking-wider ${colors.accent} mb-2`}>
             Content / Themes
           </p>
-          <h1 className="font-[Manrope,sans-serif] text-[36px] lg:text-[42px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#171816]">
+          <h1 className={`${fonts.heading} text-[36px] lg:text-[42px] font-semibold leading-[1.1] tracking-[-0.02em] ${colors.text}`}>
             Themes
           </h1>
-          <p className="text-[15px] text-[#777870] mt-2">
+          <p className={`text-[15px] ${colors.textMuted} mt-2`}>
             Manage portfolio designs available to users ({themes.length} total)
           </p>
         </div>
         <button
           onClick={openCreate}
-          className="inline-flex items-center gap-2 bg-[#171816] text-[#F5F4EF] px-5 py-2.5 rounded-[6px] text-[14px] font-medium hover:bg-[#333530] transition"
+          className={`inline-flex items-center gap-2 ${colors.dark} ${colors.textOnDark} px-5 py-2.5 ${radius.md} text-[14px] font-medium hover:bg-[#333530] ${motion.fast}`}
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -121,7 +122,7 @@ export default function Themes() {
 
       {/* Error */}
       {error && (
-        <div className="mb-6 bg-[#F7EBEB] border border-[#C84444]/30 text-[#C84444] p-4 rounded-[6px] text-[14px]">
+        <div className={`mb-6 ${colors.dangerBg} border ${colors.danger}/30 ${colors.danger} p-4 ${radius.md} text-[14px]`}>
           {error}
         </div>
       )}
@@ -130,10 +131,10 @@ export default function Themes() {
       {loading && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-[8px] border border-[#D8D7CF] p-5 animate-pulse">
-              <div className="h-40 bg-[#F5F4EF] rounded-[6px] mb-4" />
-              <div className="h-4 bg-[#F5F4EF] rounded w-2/3 mb-2" />
-              <div className="h-3 bg-[#F5F4EF] rounded w-1/2" />
+            <div key={i} className={`bg-white ${radius.lg} border border-[#D8D7CF] p-5 animate-pulse`}>
+              <div className={`h-40 ${colors.bg} ${radius.md} mb-4`} />
+              <div className={`h-4 ${colors.bg} rounded w-2/3 mb-2`} />
+              <div className={`h-3 ${colors.bg} rounded w-1/2`} />
             </div>
           ))}
         </div>
@@ -141,19 +142,19 @@ export default function Themes() {
 
       {/* Empty */}
       {!loading && themes.length === 0 && (
-        <div className="bg-white rounded-[8px] border border-[#D8D7CF] p-16 text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-[8px] bg-[#F5F4EF] flex items-center justify-center">
-            <svg className="w-8 h-8 text-[#7C8066]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+        <div className={`bg-white ${radius.lg} border border-[#D8D7CF] p-16 text-center`}>
+          <div className={`w-16 h-16 mx-auto mb-4 ${radius.lg} ${colors.bg} flex items-center justify-center`}>
+            <svg className={`w-8 h-8 ${colors.accent}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
             </svg>
           </div>
-          <h3 className="font-[Manrope,sans-serif] text-[20px] font-semibold text-[#171816] mb-1">
+          <h3 className={`${fonts.heading} text-[20px] font-semibold ${colors.text} mb-1`}>
             No themes yet
           </h3>
-          <p className="text-[14px] text-[#777870] mb-5">Create your first theme to get started.</p>
+          <p className={`text-[14px] ${colors.textMuted} mb-5`}>Create your first theme to get started.</p>
           <button
             onClick={openCreate}
-            className="inline-flex items-center gap-2 bg-[#171816] text-[#F5F4EF] px-5 py-2.5 rounded-[6px] text-[14px] font-medium hover:bg-[#333530] transition"
+            className={`inline-flex items-center gap-2 ${colors.dark} ${colors.textOnDark} px-5 py-2.5 ${radius.md} text-[14px] font-medium hover:bg-[#333530] ${motion.fast}`}
           >
             + Create Theme
           </button>
@@ -166,10 +167,10 @@ export default function Themes() {
           {themes.map((theme) => (
             <div
               key={theme.id}
-              className="group bg-white rounded-[8px] border border-[#D8D7CF] overflow-hidden transition-all hover:border-[#171816]"
+              className={`group bg-white ${radius.lg} border border-[#D8D7CF] overflow-hidden ${motion.base} hover:border-[#171816]`}
             >
               {/* Preview */}
-              <div className="relative h-40 bg-[#F5F4EF] overflow-hidden border-b border-[#D8D7CF]">
+              <div className={`relative h-40 ${colors.bg} overflow-hidden border-b border-[#D8D7CF]`}>
                 {theme.previewUrl ? (
                   <img
                     src={theme.previewUrl}
@@ -182,12 +183,12 @@ export default function Themes() {
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     <div className="text-center">
-                      <div className="w-12 h-12 mx-auto mb-2 rounded-[6px] bg-white flex items-center justify-center border border-[#D8D7CF]">
-                        <svg className="w-6 h-6 text-[#999994]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                      <div className={`w-12 h-12 mx-auto mb-2 ${radius.md} bg-white flex items-center justify-center border border-[#D8D7CF]`}>
+                        <svg className={`w-6 h-6 ${colors.textSubtle}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                       </div>
-                      <p className="font-[JetBrains_Mono,monospace] text-[11px] text-[#777870]">
+                      <p className={`${fonts.mono} text-[11px] ${colors.textMuted}`}>
                         {theme.templateKey}
                       </p>
                     </div>
@@ -197,12 +198,12 @@ export default function Themes() {
                 {/* Badges */}
                 <div className="absolute top-2 left-2 flex flex-col gap-1.5">
                   {theme.isDefault && (
-                    <span className="px-2 py-1 rounded-[3px] bg-[#171816] text-[#F5F4EF] text-[10px] font-bold uppercase tracking-wide">
+                    <span className={`px-2 py-1 ${radius.sm} ${colors.dark} ${colors.textOnDark} text-[10px] font-bold uppercase tracking-wide`}>
                       Default
                     </span>
                   )}
                   {!theme.isActive && (
-                    <span className="px-2 py-1 rounded-[3px] bg-[#777870] text-[#F5F4EF] text-[10px] font-bold uppercase tracking-wide">
+                    <span className={`px-2 py-1 ${radius.sm} bg-[#777870] ${colors.textOnDark} text-[10px] font-bold uppercase tracking-wide`}>
                       Inactive
                     </span>
                   )}
@@ -211,19 +212,19 @@ export default function Themes() {
 
               {/* Info */}
               <div className="p-5">
-                <h3 className="font-[Manrope,sans-serif] font-semibold text-[#171816] text-[18px]">
+                <h3 className={`${fonts.heading} font-semibold ${colors.text} text-[18px]`}>
                   {theme.name}
                 </h3>
-                <p className="font-[JetBrains_Mono,monospace] text-[11px] text-[#999994] mb-2">
+                <p className={`${fonts.mono} text-[11px] ${colors.textSubtle} mb-2`}>
                   {theme.templateKey}
                 </p>
                 {theme.description && (
-                  <p className="text-[14px] text-[#777870] line-clamp-2 mb-3 leading-relaxed">
+                  <p className={`text-[14px] ${colors.textMuted} line-clamp-2 mb-3 leading-relaxed`}>
                     {theme.description}
                   </p>
                 )}
 
-                <div className="flex items-center gap-2 text-[12px] text-[#777870] mb-4">
+                <div className={`flex items-center gap-2 text-[12px] ${colors.textMuted} mb-4`}>
                   <span className="inline-flex items-center gap-1">
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -231,16 +232,16 @@ export default function Themes() {
                     {theme.userCount || 0} users
                   </span>
                   <span>·</span>
-                  <span className="font-[JetBrains_Mono,monospace]">
+                  <span className={fonts.mono}>
                     {new Date(theme.createdAt).toLocaleDateString()}
                   </span>
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-wrap gap-2 pt-3 border-t border-[#D8D7CF]">
+                <div className={`flex flex-wrap gap-2 pt-3 border-t border-[#D8D7CF]`}>
                   <button
                     onClick={() => openEdit(theme)}
-                    className="px-3 py-1.5 text-[12px] font-medium text-[#7C8066] hover:bg-[#F5F4EF] rounded-[4px] transition"
+                    className={`px-3 py-1.5 text-[12px] font-medium ${colors.accent} hover:bg-[#F5F4EF] ${radius.sm} ${motion.fast}`}
                   >
                     Edit
                   </button>
@@ -248,7 +249,7 @@ export default function Themes() {
                   {!theme.isDefault && (
                     <button
                       onClick={() => handleSetDefault(theme)}
-                      className="px-3 py-1.5 text-[12px] font-medium text-[#171816] hover:bg-[#F5F4EF] rounded-[4px] transition"
+                      className={`px-3 py-1.5 text-[12px] font-medium ${colors.text} hover:bg-[#F5F4EF] ${radius.sm} ${motion.fast}`}
                     >
                       Set Default
                     </button>
@@ -256,10 +257,10 @@ export default function Themes() {
 
                   <button
                     onClick={() => handleToggleActive(theme)}
-                    className={`px-3 py-1.5 text-[12px] font-medium rounded-[4px] transition ${
+                    className={`px-3 py-1.5 text-[12px] font-medium ${radius.sm} ${motion.fast} ${
                       theme.isActive
-                        ? 'text-[#D99A32] hover:bg-[#FCF3E5]'
-                        : 'text-[#27804B] hover:bg-[#E8F3EC]'
+                        ? `${colors.warning} hover:bg-[#FCF3E5]`
+                        : `${colors.success} hover:bg-[#E8F3EC]`
                     }`}
                   >
                     {theme.isActive ? 'Deactivate' : 'Activate'}
@@ -268,7 +269,7 @@ export default function Themes() {
                   {!theme.isDefault && (
                     <button
                       onClick={() => setDeleteTarget(theme)}
-                      className="px-3 py-1.5 text-[12px] font-medium text-[#C84444] hover:bg-[#F7EBEB] rounded-[4px] transition ml-auto"
+                      className={`px-3 py-1.5 text-[12px] font-medium ${colors.danger} hover:bg-[#F7EBEB] ${radius.sm} ${motion.fast} ml-auto`}
                     >
                       Delete
                     </button>

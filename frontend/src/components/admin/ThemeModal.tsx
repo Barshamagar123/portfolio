@@ -5,6 +5,8 @@ import {
   type Theme,
   type CreateThemeInput,
 } from '../../api/themes'
+import { colors, fonts, radius, motion } from '../../styles/theme'
+import { buttonStyles, inputStyles } from '../../styles/components'
 
 interface Props {
   open: boolean
@@ -81,33 +83,33 @@ export default function ThemeModal({ open, editing, onClose, onSuccess }: Props)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171816]/70 backdrop-blur-sm"
       onClick={resetAndClose}
     >
       <div
-        className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+        className={`w-full max-w-lg bg-white ${radius.xl} border border-[#D8D7CF] overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-5 text-white flex items-center justify-between">
+        {/* Ink Black header */}
+        <div className={`bg-[#171816] px-6 py-5 ${colors.textOnDark} flex items-center justify-between`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className={`w-10 h-10 ${radius.md} bg-[#7C8066]/20 flex items-center justify-center`}>
+              <svg className="w-5 h-5 text-[#7C8066]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
               </svg>
             </div>
             <div>
-              <h2 className="text-lg font-bold">
+              <h2 className={`${fonts.heading} text-[18px] font-semibold`}>
                 {editing ? 'Edit Theme' : 'Create New Theme'}
               </h2>
-              <p className="text-xs text-indigo-100">
+              <p className={`${fonts.mono} text-[11px] uppercase tracking-wider text-[#7C8066]`}>
                 {editing ? 'Update theme details' : 'Register a new portfolio design'}
               </p>
             </div>
           </div>
           <button
             onClick={resetAndClose}
-            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
+            className={`w-8 h-8 ${radius.sm} bg-[#333530] hover:bg-[#7C8066] flex items-center justify-center ${motion.fast}`}
             aria-label="Close"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -119,14 +121,14 @@ export default function ThemeModal({ open, editing, onClose, onSuccess }: Props)
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
           {error && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-lg text-sm">
+            <div className={`bg-[#F7EBEB] border border-[#C84444]/30 text-[#C84444] p-3 ${radius.md} text-[14px]`}>
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              Theme Name <span className="text-rose-500">*</span>
+            <label className={`block ${fonts.body} text-[13px] font-medium text-[#171816] mb-2`}>
+              Theme Name <span className="text-[#C84444]">*</span>
             </label>
             <input
               type="text"
@@ -134,13 +136,13 @@ export default function ThemeModal({ open, editing, onClose, onSuccess }: Props)
               value={form.name}
               onChange={(e) => update('name', e.target.value)}
               placeholder="Minimal Dark"
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className={inputStyles.base}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              Template Key <span className="text-rose-500">*</span>
+            <label className={`block ${fonts.body} text-[13px] font-medium text-[#171816] mb-2`}>
+              Template Key <span className="text-[#C84444]">*</span>
             </label>
             <input
               type="text"
@@ -149,15 +151,15 @@ export default function ThemeModal({ open, editing, onClose, onSuccess }: Props)
               onChange={(e) => update('templateKey', e.target.value)}
               placeholder="minimal-dark"
               disabled={!!editing}
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-50 disabled:text-slate-500"
+              className={`${inputStyles.base} font-mono disabled:bg-[#F5F4EF] disabled:text-[#999994] disabled:cursor-not-allowed`}
             />
-            <p className="text-xs text-slate-500 mt-1.5">
+            <p className={`${fonts.mono} text-[11px] text-[#999994] mt-1.5`}>
               Unique identifier (a-z, 0-9, dashes). Cannot be changed after creation.
             </p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label className={`block ${fonts.body} text-[13px] font-medium text-[#171816] mb-2`}>
               Description
             </label>
             <textarea
@@ -165,12 +167,12 @@ export default function ThemeModal({ open, editing, onClose, onSuccess }: Props)
               value={form.description}
               onChange={(e) => update('description', e.target.value)}
               placeholder="Clean dark mode portfolio"
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className={inputStyles.base}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label className={`block ${fonts.body} text-[13px] font-medium text-[#171816] mb-2`}>
               Preview Image URL
             </label>
             <input
@@ -178,19 +180,19 @@ export default function ThemeModal({ open, editing, onClose, onSuccess }: Props)
               value={form.previewUrl}
               onChange={(e) => update('previewUrl', e.target.value)}
               placeholder="https://example.com/preview.png"
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className={inputStyles.base}
             />
           </div>
 
-          <div className="space-y-2 pt-2">
-            <label className="flex items-center gap-2.5 cursor-pointer">
+          <div className={`space-y-2 pt-2 border-t border-[#D8D7CF]`}>
+            <label className="flex items-center gap-2.5 cursor-pointer pt-3">
               <input
                 type="checkbox"
                 checked={form.isDefault}
                 onChange={(e) => update('isDefault', e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="w-4 h-4 rounded-[3px] border-[#D8D7CF] text-[#7C8066] focus:ring-[#7C8066]"
               />
-              <span className="text-sm text-slate-700">
+              <span className={`${fonts.body} text-[13px] text-[#171816]`}>
                 Set as default theme for new users
               </span>
             </label>
@@ -201,20 +203,20 @@ export default function ThemeModal({ open, editing, onClose, onSuccess }: Props)
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="w-4 h-4 rounded-[3px] border-[#D8D7CF] text-[#7C8066] focus:ring-[#7C8066]"
                 />
-                <span className="text-sm text-slate-700">
+                <span className={`${fonts.body} text-[13px] text-[#171816]`}>
                   Active (users can select this theme)
                 </span>
               </label>
             )}
           </div>
 
-          <div className="flex gap-3 pt-3 border-t border-slate-100">
+          <div className={`flex gap-3 pt-4 border-t border-[#D8D7CF]`}>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 disabled:opacity-60 transition-all"
+              className={`flex-1 ${buttonStyles.primary}`}
             >
               {loading ? 'Saving...' : editing ? 'Save Changes' : 'Create Theme'}
             </button>
@@ -222,7 +224,7 @@ export default function ThemeModal({ open, editing, onClose, onSuccess }: Props)
               type="button"
               onClick={resetAndClose}
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className={buttonStyles.secondary}
             >
               Cancel
             </button>

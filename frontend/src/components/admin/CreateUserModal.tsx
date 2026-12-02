@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { createUser } from '../../api/users'
+import { colors, fonts, radius, motion } from '../../styles/theme'
+import { buttonStyles, inputStyles } from '../../styles/components'
 
 interface Props {
   open: boolean
@@ -40,7 +42,7 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
     try {
       await createUser(form)
       setForm({ email: '', fullName: '', username: '', tempPassword: '' })
-      onSuccess()      // parent refreshes list
+      onSuccess()
       onClose()
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to create user')
@@ -53,29 +55,31 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171816]/70 backdrop-blur-sm"
       onClick={resetAndClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+        className={`w-full max-w-2xl bg-white ${radius.xl} border border-[#D8D7CF] overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Gradient header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-5 text-white flex items-center justify-between">
+        {/* Ink Black header */}
+        <div className={`bg-[#171816] px-6 py-5 ${colors.textOnDark} flex items-center justify-between`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className={`w-10 h-10 ${radius.md} bg-[#7C8066]/20 flex items-center justify-center`}>
+              <svg className="w-5 h-5 text-[#7C8066]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
               </svg>
             </div>
             <div>
-              <h2 className="text-lg font-bold">Create New User</h2>
-              <p className="text-xs text-indigo-100">Add a user & send credentials</p>
+              <h2 className={`${fonts.heading} text-[18px] font-semibold`}>Create New User</h2>
+              <p className={`${fonts.mono} text-[11px] uppercase tracking-wider text-[#7C8066]`}>
+                Add a user & send credentials
+              </p>
             </div>
           </div>
           <button
             onClick={resetAndClose}
-            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+            className={`w-8 h-8 ${radius.sm} bg-[#333530] hover:bg-[#7C8066] flex items-center justify-center ${motion.fast}`}
             aria-label="Close"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -87,7 +91,7 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
         {/* Form body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
           {error && (
-            <div className="flex items-start gap-3 bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-lg text-sm">
+            <div className={`flex items-start gap-3 bg-[#F7EBEB] border border-[#C84444]/30 text-[#C84444] p-3 ${radius.md} text-[14px]`}>
               <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -95,10 +99,11 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
             </div>
           )}
 
+          {/* Full Name + Email grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="cu-fullName" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Full Name <span className="text-rose-500">*</span>
+              <label htmlFor="cu-fullName" className={`block ${fonts.body} text-[13px] font-medium text-[#171816] mb-2`}>
+                Full Name <span className="text-[#C84444]">*</span>
               </label>
               <input
                 id="cu-fullName"
@@ -108,13 +113,13 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
                 value={form.fullName}
                 onChange={(e) => update('fullName', e.target.value)}
                 placeholder="John Doe"
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className={inputStyles.base}
               />
             </div>
 
             <div>
-              <label htmlFor="cu-email" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Email <span className="text-rose-500">*</span>
+              <label htmlFor="cu-email" className={`block ${fonts.body} text-[13px] font-medium text-[#171816] mb-2`}>
+                Email <span className="text-[#C84444]">*</span>
               </label>
               <input
                 id="cu-email"
@@ -124,17 +129,18 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
                 value={form.email}
                 onChange={(e) => update('email', e.target.value)}
                 placeholder="user@example.com"
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className={inputStyles.base}
               />
             </div>
           </div>
 
+          {/* Username */}
           <div>
-            <label htmlFor="cu-username" className="block text-sm font-medium text-slate-700 mb-1.5">
-              Username <span className="text-rose-500">*</span>
+            <label htmlFor="cu-username" className={`block ${fonts.body} text-[13px] font-medium text-[#171816] mb-2`}>
+              Username <span className="text-[#C84444]">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#999994] text-[14px] pointer-events-none">
                 @
               </span>
               <input
@@ -145,15 +151,18 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
                 value={form.username}
                 onChange={(e) => update('username', e.target.value)}
                 placeholder="john"
-                className="w-full pl-8 pr-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className={`${inputStyles.base} pl-8`}
               />
             </div>
-            <p className="text-xs text-slate-500 mt-1.5">Used in their public portfolio URL</p>
+            <p className={`${fonts.mono} text-[11px] text-[#999994] mt-1.5`}>
+              Used in their public portfolio URL
+            </p>
           </div>
 
+          {/* Password */}
           <div>
-            <label htmlFor="cu-password" className="block text-sm font-medium text-slate-700 mb-1.5">
-              Temporary Password <span className="text-rose-500">*</span>
+            <label htmlFor="cu-password" className={`block ${fonts.body} text-[13px] font-medium text-[#171816] mb-2`}>
+              Temporary Password <span className="text-[#C84444]">*</span>
             </label>
             <div className="relative">
               <input
@@ -164,12 +173,12 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
                 value={form.tempPassword}
                 onChange={(e) => update('tempPassword', e.target.value)}
                 placeholder="Min 8 characters"
-                className="w-full pl-3.5 pr-12 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className={`${inputStyles.base} pr-12`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600"
+                className="absolute inset-y-0 right-3 flex items-center text-[#999994] hover:text-[#171816] transition"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? (
@@ -186,20 +195,22 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
             </div>
           </div>
 
-          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex items-start gap-3">
-            <svg className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          {/* Info box — Warm neutral, not indigo */}
+          <div className={`bg-[#F5F4EF] border border-[#D8D7CF] ${radius.md} p-3.5 flex items-start gap-3`}>
+            <svg className="w-5 h-5 text-[#7C8066] flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <p className="text-xs text-indigo-700">
+            <p className={`text-[13px] text-[#777870] ${fonts.body} leading-relaxed`}>
               User receives credentials. They must set a new password on first login.
             </p>
           </div>
 
+          {/* Actions */}
           <div className="flex gap-3 pt-2">
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
+              className={`flex-1 ${buttonStyles.primary}`}
             >
               {loading ? (
                 <>
@@ -217,7 +228,7 @@ export default function CreateUserModal({ open, onClose, onSuccess }: Props) {
               type="button"
               onClick={resetAndClose}
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className={buttonStyles.secondary}
             >
               Cancel
             </button>

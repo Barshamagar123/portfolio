@@ -12,7 +12,7 @@ import UserStatusBadge from '../../components/admin/UserStatusBadge'
 import ConfirmDialog from '../../components/admin/ConfirmDialog'
 import SuspendModal from '../../components/admin/SuspendModal'
 import CreateUserModal from '../../components/admin/CreateUserModal'
-
+import { colors, fonts, radius, motion, spacing } from '../../styles/theme'
 
 export default function UsersList() {
   const [users, setUsers] = useState<User[]>([])
@@ -80,18 +80,23 @@ export default function UsersList() {
   )
 
   return (
-    <div className="p-6 lg:p-10 max-w-[1400px] mx-auto">
+    <div className={`${spacing.pagePadding} ${spacing.sectionPy} ${spacing.container}`}>
       {/* Header */}
-      <div className="mb-8 flex items-start justify-between flex-wrap gap-4">
+      <div className="mb-10 pb-8 border-b border-[#D8D7CF] flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Users</h1>
-          <p className="text-slate-500 mt-1">
+          <p className={`${fonts.mono} text-[11px] uppercase tracking-wider ${colors.accent} mb-2`}>
+            User Management
+          </p>
+          <h1 className={`${fonts.heading} text-[36px] lg:text-[42px] font-semibold leading-[1.1] tracking-[-0.02em] ${colors.text}`}>
+            Users
+          </h1>
+          <p className={`text-[15px] ${colors.textMuted} mt-2`}>
             Manage all users on your platform ({users.length} total)
           </p>
         </div>
         <button
           onClick={() => setShowCreate(true)}
-          className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 hover:-translate-y-0.5 transition-all"
+          className={`inline-flex items-center gap-2 ${colors.dark} ${colors.textOnDark} px-5 py-2.5 ${radius.md} text-[14px] font-medium hover:bg-[#333530] ${motion.fast}`}
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -102,16 +107,16 @@ export default function UsersList() {
 
       {/* Error */}
       {error && (
-        <div className="mb-6 bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl text-sm">
+        <div className={`mb-6 ${colors.dangerBg} border ${colors.dangerBorder}/30 ${colors.danger} p-4 ${radius.md} text-[14px]`}>
           {error}
         </div>
       )}
 
       {/* Search */}
-      <div className="mb-4">
+      <div className="mb-6">
         <div className="relative max-w-md">
           <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+            className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${colors.textSubtle}`}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -124,58 +129,58 @@ export default function UsersList() {
             placeholder="Search by email, username, or name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className={`w-full pl-10 pr-3 py-2.5 border border-[#D8D7CF] ${radius.md} text-[14px] ${colors.text} placeholder-[#999994] bg-white focus:outline-none focus:border-[#171816] focus:ring-2 focus:ring-[#171816]/10 ${motion.fast}`}
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div className={`bg-white ${radius.lg} border border-[#D8D7CF] overflow-hidden`}>
         {loading ? (
-          <div className="p-12 text-center text-slate-500">Loading users...</div>
+          <div className={`p-12 text-center ${colors.textMuted}`}>Loading users...</div>
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="text-slate-500 mb-4">No users found</p>
+            <p className={`${colors.textMuted} mb-4`}>No users found</p>
             <button
               onClick={() => setShowCreate(true)}
-              className="text-indigo-600 hover:text-indigo-700 font-medium"
+              className={`${colors.accent} hover:${colors.accentHover} font-medium`}
             >
               Create your first user →
             </button>
           </div>
         ) : (
           <table className="w-full">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className={`bg-[#F5F4EF] border-b border-[#D8D7CF]`}>
               <tr>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                <th className={`text-left px-6 py-3 ${fonts.mono} text-[11px] font-semibold ${colors.textMuted} uppercase tracking-wider`}>
                   User
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                <th className={`text-left px-6 py-3 ${fonts.mono} text-[11px] font-semibold ${colors.textMuted} uppercase tracking-wider`}>
                   Status
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                <th className={`text-left px-6 py-3 ${fonts.mono} text-[11px] font-semibold ${colors.textMuted} uppercase tracking-wider`}>
                   Created
                 </th>
-                <th className="text-right px-6 py-3 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                <th className={`text-right px-6 py-3 ${fonts.mono} text-[11px] font-semibold ${colors.textMuted} uppercase tracking-wider`}>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#D8D7CF]">
               {filtered.map((user) => (
-                <tr key={user.id} className="hover:bg-slate-50/50">
+                <tr key={user.id} className="hover:bg-[#F5F4EF]/50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-semibold text-sm">
+                      <div className={`w-10 h-10 rounded-full ${colors.dark} ${colors.textOnDark} flex items-center justify-center font-semibold text-sm`}>
                         {(user.fullName || user.email).charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className="font-medium text-slate-900">
+                        <p className={`font-medium ${colors.text}`}>
                           {user.fullName || '—'}
                         </p>
-                        <p className="text-sm text-slate-500">{user.email}</p>
+                        <p className={`text-[13px] ${colors.textMuted}`}>{user.email}</p>
                         {user.username && (
-                          <p className="text-xs text-slate-400">@{user.username}</p>
+                          <p className={`${fonts.mono} text-[11px] ${colors.textSubtle}`}>@{user.username}</p>
                         )}
                       </div>
                     </div>
@@ -187,40 +192,42 @@ export default function UsersList() {
                       mustChangePassword={user.mustChangePassword}
                     />
                     {user.isSuspended && user.suspensionReason && (
-                      <p className="text-xs text-rose-600 mt-1 max-w-xs truncate">
+                      <p className={`text-[11px] ${colors.danger} mt-1 max-w-xs truncate`}>
                         {user.suspensionReason}
                       </p>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-sm text-slate-600">
-                    {new Date(user.createdAt).toLocaleDateString()}
+                  <td className={`px-6 py-4 text-[13px] ${colors.textMuted}`}>
+                    <span className={fonts.mono}>
+                      {new Date(user.createdAt).toLocaleDateString()}
+                    </span>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         to={`/admin/users/${user.id}`}
-                        className="px-3 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50 rounded-lg"
+                        className={`px-3 py-1.5 text-[12px] font-medium ${colors.accent} hover:bg-[#F5F4EF] ${radius.sm} ${motion.fast}`}
                       >
                         View
                       </Link>
                       {user.isSuspended ? (
                         <button
                           onClick={() => handleUnsuspend(user)}
-                          className="px-3 py-1.5 text-xs font-medium text-emerald-600 hover:bg-emerald-50 rounded-lg"
+                          className={`px-3 py-1.5 text-[12px] font-medium ${colors.success} hover:bg-[#E8F3EC] ${radius.sm} ${motion.fast}`}
                         >
                           Unsuspend
                         </button>
                       ) : (
                         <button
                           onClick={() => setSuspendTarget(user)}
-                          className="px-3 py-1.5 text-xs font-medium text-amber-600 hover:bg-amber-50 rounded-lg"
+                          className={`px-3 py-1.5 text-[12px] font-medium ${colors.warning} hover:bg-[#FCF3E5] ${radius.sm} ${motion.fast}`}
                         >
                           Suspend
                         </button>
                       )}
                       <button
                         onClick={() => setDeleteTarget(user)}
-                        className="px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg"
+                        className={`px-3 py-1.5 text-[12px] font-medium ${colors.danger} hover:bg-[#F7EBEB] ${radius.sm} ${motion.fast}`}
                       >
                         Delete
                       </button>
@@ -233,7 +240,7 @@ export default function UsersList() {
         )}
       </div>
 
-      {/* Delete confirm modal */}
+      {/* Modals */}
       <ConfirmDialog
         open={!!deleteTarget}
         title="Delete user?"
@@ -245,7 +252,6 @@ export default function UsersList() {
         onCancel={() => setDeleteTarget(null)}
       />
 
-      {/* Suspend modal */}
       <SuspendModal
         user={suspendTarget}
         open={!!suspendTarget}
@@ -253,7 +259,6 @@ export default function UsersList() {
         onConfirm={handleSuspend}
       />
 
-      {/* Create user modal */}
       <CreateUserModal
         open={showCreate}
         onClose={() => setShowCreate(false)}
