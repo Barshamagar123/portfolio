@@ -1,17 +1,36 @@
 import { Router } from 'express'
-import * as c from './skills.controller'
+import * as controller from './skills.controller'
+import { auth } from '../../../middleware/auth.middleware'
+import { upload } from '../../../middleware/upload.middleware'
 
 const router = Router()
 
-// ─── Static routes (MUST come before :id) ───
-router.get('/categories', c.getCategoriesHandler)
-router.get('/levels', c.getLevelsHandler)
-router.put('/reorder', c.reorderHandler)
+// Require authentication for all skill endpoints.
+router.use(auth)
 
-// ─── CRUD routes ───
-router.get('/', c.listHandler)
-router.post('/', c.createHandler)
-router.put('/:id', c.updateHandler)
-router.delete('/:id', c.deleteHandler)
+// Get all skills
+router.get('/', controller.getSkillsHandler)
+
+// Get dynamic categories and levels
+router.get('/options', controller.getSkillOptionsHandler)
+
+// Create skill
+router.post('/', controller.createSkillHandler)
+
+// Update skill details
+router.put('/:skillId', controller.updateSkillHandler)
+
+// Upload or replace skill logo
+router.post(
+  '/:skillId/logo',
+  upload.single('logo'),
+  controller.uploadSkillLogoHandler
+)
+
+// Delete skill logo
+router.delete('/:skillId/logo', controller.deleteSkillLogoHandler)
+
+// Delete skill
+router.delete('/:skillId', controller.deleteSkillHandler)
 
 export default router

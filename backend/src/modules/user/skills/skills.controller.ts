@@ -2,142 +2,303 @@ import { Response } from 'express'
 import { AuthRequest } from '../../../middleware/auth.middleware'
 import * as service from './skills.services'
 
-// ─────────────────────────────────────────────
-// GET /api/user/skills
-// ─────────────────────────────────────────────
-export async function listHandler(req: AuthRequest, res: Response) {
+// GET ALL SKILLS
+export async function getSkillsHandler(
+  req: AuthRequest,
+  res: Response
+) {
   try {
-    const data = await service.listSkills(req.user!.userId)
-    return res.json(data)
-  } catch (err) {
-    console.error('List skills error:', err)
-    return res.status(500).json({ error: 'Server error' })
-  }
-}
+    const data = await service.getSkills(req.user!.userId)
 
-// ─────────────────────────────────────────────
-// POST /api/user/skills
-// ─────────────────────────────────────────────
-export async function createHandler(req: AuthRequest, res: Response) {
-  try {
-    const { name, level, category } = req.body
-    if (!name?.trim()) {
-      return res.status(400).json({ error: 'Skill name is required' })
-    }
-
-    const skill = await service.createSkill(req.user!.userId, {
-      name,
-      level,
-      category,
+    return res.status(200).json({
+      success: true,
+      data,
     })
-    return res.status(201).json(skill)
-  } catch (err: any) {
-    switch (err.message) {
-      case 'NAME_REQUIRED':
-        return res.status(400).json({ error: 'Skill name is required' })
-      case 'NAME_TOO_LONG':
-        return res.status(400).json({ error: 'Skill name must be 50 characters or less' })
-      case 'LEVEL_TOO_LONG':
-        return res.status(400).json({ error: 'Level must be 30 characters or less' })
-      case 'CATEGORY_TOO_LONG':
-        return res.status(400).json({ error: 'Category must be 30 characters or less' })
-      case 'DUPLICATE_SKILL':
-        return res.status(409).json({ error: 'You already have this skill' })
-      default:
-        console.error('Create skill error:', err)
-        return res.status(500).json({ error: 'Server error' })
-    }
+  } catch (error) {
+    console.error(error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve skills',
+    })
   }
 }
 
-// ─────────────────────────────────────────────
-// PUT /api/user/skills/:id
-// ─────────────────────────────────────────────
-export async function updateHandler(req: AuthRequest, res: Response) {
+// GET SKILL OPTIONS
+export async function getSkillOptionsHandler(
+  req: AuthRequest,
+  res: Response
+) {
   try {
-    const skill = await service.updateSkill(
+    const data = await service.getSkillOptions(req.user!.userId)
+
+    return res.status(200).json({
+      success: true,
+      data,
+    })
+  } catch (error) {
+    console.error(error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve skill options',
+    })
+  }
+}
+
+// CREATE SKILL
+export async function createSkillHandler(
+  req: AuthRequest,
+  res: Response
+) {
+  try {
+    const { name, category, level } = req.body
+
+    if (typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Skill name is required',
+      })
+    }
+
+    if (
+      category !== undefined &&
+      category !== null &&
+      typeof category !== 'string'
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Category must be a string',
+      })
+    }
+
+    if (
+      level !== undefined &&
+      level !== null &&
+      typeof level !== 'string'
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Level must be a string',
+      })
+    }
+
+    const data = await service.createSkill(req.user!.userId, {
+      name,
+      category,
+      level,
+    })
+
+    return res.status(201).json({
+      success: true,
+      message: 'Skill added successfully',
+      data,
+    })
+  } catch (error: any) {
+    console.error(error)
+
+    if (error.code === 'P2002') {
+      return res.status(409).json({
+        success: false,
+        message: 'This skill already exists',
+      })
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to add skill',
+    })
+  }
+}
+
+// UPDATE SKILL
+export async function updateSkillHandler(
+  req: AuthRequest,
+  res: Response
+) {
+  try {
+    const { skillId } = req.params
+    const { name, category, level } = req.body
+
+    if (
+      name !== undefined &&
+      (typeof name !== 'string' || !name.trim())
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Skill name must be a non-empty string',
+      })
+    }
+
+    if (
+      category !== undefined &&
+      category !== null &&
+      typeof category !== 'string'
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Category must be a string',
+      })
+    }
+
+    if (
+      level !== undefined &&
+      level !== null &&
+      typeof level !== 'string'
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Level must be a string',
+      })
+    }
+
+    const data = await service.updateSkill(
       req.user!.userId,
-      req.params.id,
-      req.body
+      skillId,
+      { name, category, level }
     )
-    return res.json(skill)
-  } catch (err: any) {
-    switch (err.message) {
-      case 'SKILL_NOT_FOUND':
-        return res.status(404).json({ error: 'Skill not found' })
-      case 'NAME_REQUIRED':
-        return res.status(400).json({ error: 'Skill name is required' })
-      case 'NAME_TOO_LONG':
-        return res.status(400).json({ error: 'Skill name must be 50 characters or less' })
-      case 'LEVEL_TOO_LONG':
-        return res.status(400).json({ error: 'Level must be 30 characters or less' })
-      case 'CATEGORY_TOO_LONG':
-        return res.status(400).json({ error: 'Category must be 30 characters or less' })
-      case 'DUPLICATE_SKILL':
-        return res.status(409).json({ error: 'You already have this skill' })
-      default:
-        console.error('Update skill error:', err)
-        return res.status(500).json({ error: 'Server error' })
+
+    return res.status(200).json({
+      success: true,
+      message: 'Skill updated successfully',
+      data,
+    })
+  } catch (error: any) {
+    if (error.message === 'SKILL_NOT_FOUND') {
+      return res.status(404).json({
+        success: false,
+        message: 'Skill not found',
+      })
     }
+
+    if (error.code === 'P2002') {
+      return res.status(409).json({
+        success: false,
+        message: 'This skill already exists',
+      })
+    }
+
+    console.error(error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to update skill',
+    })
   }
 }
 
-// ─────────────────────────────────────────────
-// DELETE /api/user/skills/:id
-// ─────────────────────────────────────────────
-export async function deleteHandler(req: AuthRequest, res: Response) {
+// UPLOAD SKILL LOGO
+export async function uploadSkillLogoHandler(
+  req: AuthRequest,
+  res: Response
+) {
   try {
-    const result = await service.deleteSkill(req.user!.userId, req.params.id)
-    return res.json(result)
-  } catch (err: any) {
-    if (err.message === 'SKILL_NOT_FOUND') {
-      return res.status(404).json({ error: 'Skill not found' })
+    const { skillId } = req.params
+
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a logo image',
+      })
     }
-    return res.status(500).json({ error: 'Server error' })
+
+    const data = await service.uploadSkillLogo(
+      req.user!.userId,
+      skillId,
+      req.file
+    )
+
+    return res.status(200).json({
+      success: true,
+      message: 'Skill logo uploaded successfully',
+      data,
+    })
+  } catch (error: any) {
+    if (error.message === 'SKILL_NOT_FOUND') {
+      return res.status(404).json({
+        success: false,
+        message: 'Skill not found',
+      })
+    }
+
+    console.error(error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to upload skill logo',
+    })
   }
 }
 
-// ─────────────────────────────────────────────
-// PUT /api/user/skills/reorder
-// Body: { orderedIds: string[] }
-// ─────────────────────────────────────────────
-export async function reorderHandler(req: AuthRequest, res: Response) {
+// DELETE SKILL LOGO
+export async function deleteSkillLogoHandler(
+  req: AuthRequest,
+  res: Response
+) {
   try {
-    const { orderedIds } = req.body
-    if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
-      return res.status(400).json({ error: 'orderedIds array is required' })
+    const { skillId } = req.params
+
+    const data = await service.deleteSkillLogo(
+      req.user!.userId,
+      skillId
+    )
+
+    return res.status(200).json({
+      success: true,
+      message: 'Skill logo deleted successfully',
+      data,
+    })
+  } catch (error: any) {
+    if (error.message === 'SKILL_NOT_FOUND') {
+      return res.status(404).json({
+        success: false,
+        message: 'Skill not found',
+      })
     }
 
-    const result = await service.reorderSkills(req.user!.userId, orderedIds)
-    return res.json(result)
-  } catch (err: any) {
-    if (err.message === 'INVALID_SKILL_IDS') {
-      return res.status(400).json({ error: 'Invalid skill IDs' })
+    if (error.message === 'SKILL_LOGO_NOT_FOUND') {
+      return res.status(404).json({
+        success: false,
+        message: 'This skill does not have a logo',
+      })
     }
-    return res.status(500).json({ error: 'Server error' })
+
+    console.error(error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to delete skill logo',
+    })
   }
 }
 
-// ─────────────────────────────────────────────
-// GET /api/user/skills/categories
-// ─────────────────────────────────────────────
-export async function getCategoriesHandler(req: AuthRequest, res: Response) {
+// DELETE SKILL
+export async function deleteSkillHandler(
+  req: AuthRequest,
+  res: Response
+) {
   try {
-    const categories = await service.getUserCategories(req.user!.userId)
-    return res.json({ categories })
-  } catch (err) {
-    return res.status(500).json({ error: 'Server error' })
-  }
-}
+    const { skillId } = req.params
 
-// ─────────────────────────────────────────────
-// GET /api/user/skills/levels
-// ─────────────────────────────────────────────
-export async function getLevelsHandler(req: AuthRequest, res: Response) {
-  try {
-    const levels = await service.getUserLevels(req.user!.userId)
-    return res.json({ levels })
-  } catch (err) {
-    return res.status(500).json({ error: 'Server error' })
+    await service.deleteSkill(req.user!.userId, skillId)
+
+    return res.status(200).json({
+      success: true,
+      message: 'Skill deleted successfully',
+    })
+  } catch (error: any) {
+    if (error.message === 'SKILL_NOT_FOUND') {
+      return res.status(404).json({
+        success: false,
+        message: 'Skill not found',
+      })
+    }
+
+    console.error(error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to delete skill',
+    })
   }
 }

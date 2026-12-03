@@ -1,217 +1,228 @@
 import { prisma } from '../../../config/prisma'
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from '../../../utils/cloudinary-upload'
 
-// ─────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────
-function normalizeLabel(value: string | null | undefined): string | null {
-  if (!value) return null
-  const trimmed = value.trim()
-  if (!trimmed) return null
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
-}
-
-function validateSkillInput(data: { name?: string; level?: string; category?: string }) {
-  if (data.name !== undefined) {
-    if (!data.name.trim()) throw new Error('NAME_REQUIRED')
-    if (data.name.trim().length > 50) throw new Error('NAME_TOO_LONG')
-  }
-  if (data.level !== undefined && data.level !== null) {
-    if (data.level.trim().length > 30) throw new Error('LEVEL_TOO_LONG')
-  }
-  if (data.category !== undefined && data.category !== null) {
-    if (data.category.trim().length > 30) throw new Error('CATEGORY_TOO_LONG')
-  }
-}
-
-// ─────────────────────────────────────────────
-// LIST ALL SKILLS
-// ─────────────────────────────────────────────
-export async function listSkills(userId: string) {
-  const skills = await prisma.skill.findMany({
+// GET ALL SKILLS
+export async function getSkills(userId: string) {
+  return prisma.skill.findMany({
     where: { userId },
-    orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
+    orderBy: { order: 'asc' },
   })
+}
+
+// GET DYNAMIC CATEGORIES AND LEVELS
+export async function getSkillOptions(userId: string) {
+  const [categories, levels] = await Promise.all([
+    prisma.skill.findMany({
+      where: {
+        userId,
+        category: { not: null },
+      },
+      select: { category: true },
+      distinct: ['category'],
+    }),
+
+    prisma.skill.findMany({
+      where: {
+        userId,
+        level: { not: null },
+      },
+      select: { level: true },
+      distinct: ['level'],
+    }),
+  ])
 
   return {
-    count: skills.length,
-    skills: skills.map((s) => ({
-      id: s.id,
-      name: s.name,
-      level: s.level,
-      category: s.category,
-      order: s.order,
-      createdAt: s.createdAt,
-      updatedAt: s.updatedAt,
-    })),
+    categories: categories
+      .map((item) => item.category)
+      .filter((value): value is string => Boolean(value)),
+
+    levels: levels
+      .map((item) => item.level)
+      .filter((value): value is string => Boolean(value)),
   }
 }
 
-// ─────────────────────────────────────────────
-// GET ONE SKILL
-// ─────────────────────────────────────────────
-export async function getSkill(userId: string, skillId: string) {
-  const skill = await prisma.skill.findFirst({
-    where: { id: skillId, userId },
-  })
-  if (!skill) throw new Error('SKILL_NOT_FOUND')
-  return skill
-}
-
-// ─────────────────────────────────────────────
 // CREATE SKILL
-// ─────────────────────────────────────────────
 export async function createSkill(
   userId: string,
-  data: { name: string; level?: string; category?: string }
+  data: {
+    name: string
+    category?: string | null
+    level?: string | null
+  }
 ) {
-  validateSkillInput(data)
-
-  const name = data.name.trim()
-
-  // Check for duplicate (case-insensitive)
-  const existing = await prisma.skill.findFirst({
-    where: {
-      userId,
-      name: { equals: name, mode: 'insensitive' },
-    },
-  })
-  if (existing) throw new Error('DUPLICATE_SKILL')
-
-  // Determine order (append at end)
-  const lastSkill = await prisma.skill.findFirst({
-    where: { userId },
-    orderBy: { order: 'desc' },
-    select: { order: true },
-  })
-  const nextOrder = (lastSkill?.order ?? -1) + 1
-
-  const skill = await prisma.skill.create({
+  return prisma.skill.create({
     data: {
       userId,
-      name,
-      level: normalizeLabel(data.level),
-      category: normalizeLabel(data.category),
-      order: nextOrder,
+      name: data.name.trim(),
+      category: data.category?.trim() || null,
+      level: data.level?.trim() || null,
     },
   })
-
-  return {
-    id: skill.id,
-    name: skill.name,
-    level: skill.level,
-    category: skill.category,
-    order: skill.order,
-    createdAt: skill.createdAt,
-    updatedAt: skill.updatedAt,
-  }
 }
 
-// ─────────────────────────────────────────────
 // UPDATE SKILL
-// ─────────────────────────────────────────────
 export async function updateSkill(
   userId: string,
   skillId: string,
-  data: { name?: string; level?: string; category?: string }
-) {
-  validateSkillInput(data)
-
-  const skill = await prisma.skill.findFirst({
-    where: { id: skillId, userId },
-  })
-  if (!skill) throw new Error('SKILL_NOT_FOUND')
-
-  // If renaming, check for duplicates
-  if (data.name !== undefined) {
-    const trimmed = data.name.trim()
-    if (trimmed.toLowerCase() !== skill.name.toLowerCase()) {
-      const duplicate = await prisma.skill.findFirst({
-        where: {
-          userId,
-          name: { equals: trimmed, mode: 'insensitive' },
-          NOT: { id: skillId },
-        },
-      })
-      if (duplicate) throw new Error('DUPLICATE_SKILL')
-    }
+  data: {
+    name?: string
+    category?: string | null
+    level?: string | null
   }
-
-  const updated = await prisma.skill.update({
-    where: { id: skillId },
-    data: {
-      ...(data.name !== undefined && { name: data.name.trim() }),
-      ...(data.level !== undefined && { level: normalizeLabel(data.level) }),
-      ...(data.category !== undefined && { category: normalizeLabel(data.category) }),
+) {
+  const skill = await prisma.skill.findFirst({
+    where: {
+      id: skillId,
+      userId,
     },
   })
 
-  return {
-    id: updated.id,
-    name: updated.name,
-    level: updated.level,
-    category: updated.category,
-    order: updated.order,
-    createdAt: updated.createdAt,
-    updatedAt: updated.updatedAt,
+  if (!skill) {
+    throw new Error('SKILL_NOT_FOUND')
+  }
+
+  return prisma.skill.update({
+    where: { id: skillId },
+    data: {
+      ...(data.name !== undefined && {
+        name: data.name.trim(),
+      }),
+
+      ...(data.category !== undefined && {
+        category: data.category?.trim() || null,
+      }),
+
+      ...(data.level !== undefined && {
+        level: data.level?.trim() || null,
+      }),
+    },
+  })
+}
+
+// UPLOAD OR REPLACE SKILL LOGO
+export async function uploadSkillLogo(
+  userId: string,
+  skillId: string,
+  file: Express.Multer.File
+) {
+  const skill = await prisma.skill.findFirst({
+    where: {
+      id: skillId,
+      userId,
+    },
+  })
+
+  if (!skill) {
+    throw new Error('SKILL_NOT_FOUND')
+  }
+
+  const uploaded = await uploadToCloudinary(
+    file,
+    `portfolio/skills/${userId}`
+  )
+
+  try {
+    const updatedSkill = await prisma.skill.update({
+      where: { id: skillId },
+      data: {
+        logoUrl: uploaded.secure_url,
+        logoPublicId: uploaded.public_id,
+      },
+    })
+
+    // Delete old logo only after the database has been updated.
+    if (skill.logoPublicId) {
+      try {
+        await deleteFromCloudinary(skill.logoPublicId)
+      } catch (error) {
+        console.error('Failed to delete previous skill logo:', error)
+      }
+    }
+
+    return updatedSkill
+  } catch (error) {
+    // Avoid leaving a newly uploaded image behind if the database update fails.
+    try {
+      await deleteFromCloudinary(uploaded.public_id)
+    } catch (deleteError) {
+      console.error('Failed to clean up uploaded logo:', deleteError)
+    }
+
+    throw error
   }
 }
 
-// ─────────────────────────────────────────────
-// DELETE SKILL
-// ─────────────────────────────────────────────
-export async function deleteSkill(userId: string, skillId: string) {
+// DELETE SKILL LOGO
+export async function deleteSkillLogo(
+  userId: string,
+  skillId: string
+) {
   const skill = await prisma.skill.findFirst({
-    where: { id: skillId, userId },
+    where: {
+      id: skillId,
+      userId,
+    },
   })
-  if (!skill) throw new Error('SKILL_NOT_FOUND')
 
-  await prisma.skill.delete({ where: { id: skillId } })
-  return { message: 'Skill deleted', id: skillId }
+  if (!skill) {
+    throw new Error('SKILL_NOT_FOUND')
+  }
+
+  if (!skill.logoPublicId) {
+    throw new Error('SKILL_LOGO_NOT_FOUND')
+  }
+
+  await prisma.skill.update({
+    where: { id: skillId },
+    data: {
+      logoUrl: null,
+      logoPublicId: null,
+    },
+  })
+
+  try {
+    await deleteFromCloudinary(skill.logoPublicId)
+  } catch (error) {
+    console.error('Failed to delete Cloudinary skill logo:', error)
+    throw new Error('SKILL_LOGO_DELETE_FAILED')
+  }
+
+  return { message: 'Skill logo deleted successfully' }
 }
 
-// ─────────────────────────────────────────────
-// REORDER SKILLS
-// ─────────────────────────────────────────────
-export async function reorderSkills(userId: string, orderedIds: string[]) {
-  // Verify all IDs belong to this user
-  const skills = await prisma.skill.findMany({
-    where: { userId, id: { in: orderedIds } },
-    select: { id: true },
+// DELETE SKILL
+export async function deleteSkill(
+  userId: string,
+  skillId: string
+) {
+  const skill = await prisma.skill.findFirst({
+    where: {
+      id: skillId,
+      userId,
+    },
   })
-  if (skills.length !== orderedIds.length) throw new Error('INVALID_SKILL_IDS')
 
-  // Update order in a transaction
-  await prisma.$transaction(
-    orderedIds.map((id, index) =>
-      prisma.skill.update({
-        where: { id },
-        data: { order: index },
-      })
-    )
-  )
+  if (!skill) {
+    throw new Error('SKILL_NOT_FOUND')
+  }
 
-  return { message: 'Skills reordered', count: orderedIds.length }
-}
-
-// ─────────────────────────────────────────────
-// DYNAMIC SUGGESTIONS
-// ─────────────────────────────────────────────
-export async function getUserCategories(userId: string) {
-  const rows = await prisma.skill.findMany({
-    where: { userId, category: { not: null } },
-    select: { category: true },
-    distinct: ['category'],
-    orderBy: { category: 'asc' },
+  // Delete the database record first.
+  await prisma.skill.delete({
+    where: { id: skillId },
   })
-  return rows.map((r) => r.category).filter((c): c is string => !!c)
-}
 
-export async function getUserLevels(userId: string) {
-  const rows = await prisma.skill.findMany({
-    where: { userId, level: { not: null } },
-    select: { level: true },
-    distinct: ['level'],
-    orderBy: { level: 'asc' },
-  })
-  return rows.map((r) => r.level).filter((l): l is string => !!l)
+  // Then delete its Cloudinary image if one exists.
+  if (skill.logoPublicId) {
+    try {
+      await deleteFromCloudinary(skill.logoPublicId)
+    } catch (error) {
+      console.error('Failed to delete skill logo from Cloudinary:', error)
+    }
+  }
+
+  return { message: 'Skill deleted successfully' }
 }
