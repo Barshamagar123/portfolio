@@ -85,18 +85,19 @@ model UserSettings {
 }
 
 model Skill {
-  id       String  @id @default(cuid())
-  userId   String
-  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name     String
-  level    String?
-  category String?
-    logoUrl   String?
-logoPublicId  String?
-   order     Int       @default(0)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt @default(now())
- @@unique([userId, name])
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  level        String?
+  category     String?
+  logoUrl      String?
+  logoPublicId String?
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  @@unique([userId, name])
   @@index([userId])
 }
 
