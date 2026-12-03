@@ -16,6 +16,7 @@ import ChangePassword from './pages/login/ChangePassword'
 import UserDashboard from './pages/user/Dashboard'
 import ProfileSetup from './pages/user/ProfileSetup'
 import ProfileDetails from './pages/user/ProfileDetails'
+import SkillsPage from './pages/user/SkillsPage'
 
 export default function App() {
   return (
@@ -54,7 +55,9 @@ export default function App() {
                 path="/user/dashboard"
                 element={<UserDashboard />}
               />
-
+<Route
+path='/user/skills'
+element={<SkillsPage />} />
               {/* Add more user routes here */}
             </Route>
           </Route>
