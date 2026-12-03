@@ -1,5 +1,8 @@
 import { prisma } from '../../../config/prisma'
 
+// ─────────────────────────────────────────────
+// GET DASHBOARD DATA
+// ─────────────────────────────────────────────
 export async function getDashboardData(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -41,6 +44,21 @@ export async function getDashboardData(userId: string) {
   // ─── Profile views (wire to real analytics later) ───
   const profileViews = 0
 
+  // ─── Can publish? ───
+  const canPublish =
+    !!user.profile?.fullName &&
+    !!user.profile?.bio &&
+    !!user.username &&
+    (user.projects.length > 0 || user.skills.length > 0)
+
+  const missingForPublish: string[] = []
+  if (!user.profile?.fullName) missingForPublish.push('Full name')
+  if (!user.profile?.bio) missingForPublish.push('Bio')
+  if (!user.username) missingForPublish.push('Username')
+  if (user.projects.length === 0 && user.skills.length === 0) {
+    missingForPublish.push('At least 1 skill or project')
+  }
+
   return {
     user: {
       email: user.email,
@@ -52,6 +70,8 @@ export async function getDashboardData(userId: string) {
       isPublished: user.isPublished,
       publicUrl: user.username ? `/${user.username}` : null,
       themeName: user.settings?.theme?.name ?? null,
+      canPublish,
+      missingForPublish,
     },
     stats: {
       skills: user.skills.length,
@@ -66,7 +86,9 @@ export async function getDashboardData(userId: string) {
   }
 }
 
-// ─── Publish / Unpublish ───
+// ─────────────────────────────────────────────
+// PUBLISH / UNPUBLISH
+// ─────────────────────────────────────────────
 export async function togglePublish(userId: string, publish: boolean) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -75,7 +97,6 @@ export async function togglePublish(userId: string, publish: boolean) {
   if (!user) throw new Error('USER_NOT_FOUND')
 
   if (publish) {
-    // Require minimum data
     if (!user.profile?.fullName) throw new Error('MISSING_NAME')
     if (!user.profile?.bio) throw new Error('MISSING_BIO')
     if (!user.username) throw new Error('MISSING_USERNAME')

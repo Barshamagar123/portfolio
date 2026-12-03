@@ -11,51 +11,54 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
 enum Role {
   SUPERADMIN
   USER
 }
 
 model User {
-  id                  String   @id @default(cuid())
-  email               String   @unique
-  passwordHash        String
-  role                Role     @default(USER)
-  username            String?  @unique
-  isPublished         Boolean  @default(false)
-    isSuspended         Boolean  @default(false)   // ← ADD THIS
- suspensionReason    String?   // ← NEW: why suspended
-  suspendedUntil      DateTime? // ← NEW: auto-lift time (null = permanent)
-  suspendedAt         DateTime?
-  mustChangePassword  Boolean  @default(true)
-  createdAt           DateTime @default(now())
-  settings UserSettings?   // ← add this
+  id                 String        @id @default(cuid())
+  email              String        @unique
+  passwordHash       String
+  role               Role          @default(USER)
+  username           String?       @unique
+  isPublished        Boolean       @default(false)
+  isSuspended        Boolean       @default(false) // ← ADD THIS
+  suspensionReason   String? // ← NEW: why suspended
+  suspendedUntil     DateTime? // ← NEW: auto-lift time (null = permanent)
+  suspendedAt        DateTime?
+  mustChangePassword Boolean       @default(true)
+  createdAt          DateTime      @default(now())
+  settings           UserSettings? // ← add this
 
-  profile Profile?
-   skills        Skill[]
-  experience    Experience[]
-  education     Education[]
-  projects      Project[]
-  socialLinks   SocialLink[]
-  
-  inquiries     Inquiry[]
+  profile     Profile?
+  skills      Skill[]
+  experience  Experience[]
+  education   Education[]
+  projects    Project[]
+  socialLinks SocialLink[]
+
+  inquiries Inquiry[]
 }
+
 model Profile {
-  id       String  @id @default(cuid())
-  userId   String  @unique
-  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  fullName String?
-    age         Int?
-  location    String?
-  languages   String[]   @default([])
-  phone       String?
-photoUrl    String?
-  resumeUrl   String?
-  bio      String?
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName  String?
+  age       Int?
+  location  String?
+  languages String[] @default([])
+  phone     String?
+  photoUrl  String?
+  resumeUrl String?
+  bio       String?
 
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
+
 model Theme {
   id          String   @id @default(cuid())
   name        String
@@ -80,19 +83,25 @@ model UserSettings {
 
   @@index([themeId])
 }
+
 model Skill {
-  id       String @id @default(cuid())
+  id       String  @id @default(cuid())
   userId   String
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   name     String
   level    String?
   category String?
+   order     Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt @default(now())
+ @@unique([userId, name])
+  @@index([userId])
 }
 
 model Experience {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   company     String
   role        String
   startDate   DateTime?
@@ -111,9 +120,9 @@ model Education {
 }
 
 model Project {
-  id          String  @id @default(cuid())
+  id          String   @id @default(cuid())
   userId      String
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title       String
   description String?
   imageUrl    String?
