@@ -32,14 +32,14 @@ export interface SkillPayload {
 
 // GET ALL SKILLS
 export const getSkills = async (): Promise<Skill[]> => {
-  const response = await api.get<ApiResponse<Skill[]>>('/user/skills')
+  const response = await api.get<ApiResponse<Skill[]>>('/api/user/skills')
   return response.data.data
 }
 
 // GET DYNAMIC OPTIONS
 export const getSkillOptions = async (): Promise<SkillOptions> => {
   const response = await api.get<ApiResponse<SkillOptions>>(
-    '/user/skills/options'
+    '/api/user/skills/options'
   )
 
   return response.data.data
@@ -50,7 +50,7 @@ export const createSkill = async (
   payload: SkillPayload
 ): Promise<Skill> => {
   const response = await api.post<ApiResponse<Skill>>(
-    '/user/skills',
+    '/api/user/skills',
     payload
   )
 
@@ -63,7 +63,7 @@ export const updateSkill = async (
   payload: SkillPayload
 ): Promise<Skill> => {
   const response = await api.put<ApiResponse<Skill>>(
-    `/user/skills/${skillId}`,
+    `/api/user/skills/${skillId}`,
     payload
   )
 
@@ -79,7 +79,7 @@ export const uploadSkillLogo = async (
   formData.append('logo', file)
 
   const response = await api.post<ApiResponse<Skill>>(
-    `/user/skills/${skillId}/logo`,
+    `/api/user/skills/${skillId}/logo`,
     formData
   )
 
@@ -90,12 +90,12 @@ export const uploadSkillLogo = async (
 export const deleteSkillLogo = async (
   skillId: string
 ): Promise<void> => {
-  await api.delete(`/user/skills/${skillId}/logo`)
+  await api.delete(`/api/user/skills/${skillId}/logo`)
 }
 
 // DELETE SKILL
 export const deleteSkill = async (
   skillId: string
 ): Promise<void> => {
-  await api.delete(`/user/skills/${skillId}`)
+  await api.delete(`/api/user/skills/${skillId}`)
 }

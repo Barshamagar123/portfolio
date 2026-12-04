@@ -1,11 +1,8 @@
+
 import type { Skill } from '../../api/skills'
 import SkillLogoUpload from './SkillLogoUpload'
-import {
-  buttonStyles,
-  badgeStyles,
-  cardStyles,
-} from '../../styles/components'
-import { motion, text } from '../../styles/theme'
+
+import { text } from '../../styles/theme'
 
 interface Props {
   skill: Skill
@@ -23,88 +20,131 @@ export default function SkillCard({
   onDeleteLogo,
 }: Props) {
   return (
-    <article
-      className={`${cardStyles.base} ${cardStyles.padding} ${cardStyles.hover} ${motion.base} group`}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#F5F4EF] text-lg font-semibold text-[#7C8066]">
-            {skill.logoUrl ? (
-              <img
-                src={skill.logoUrl}
-                alt={`${skill.name} logo`}
-                className="h-full w-full rounded-md object-contain p-1"
-              />
-            ) : (
-              skill.name.charAt(0).toUpperCase()
-            )}
-          </div>
+    <article className="group rounded-lg border border-[#E3E2DA] bg-white p-4 transition-all duration-200 hover:border-[#B9BAAA] hover:shadow-sm">
 
-          <div className="min-w-0">
-            <h3 className={`${text.h4} truncate`}>
-              {skill.name}
-            </h3>
+      {/* Main skill information */}
+      <div className="flex items-center gap-3">
 
-            <p className={`${text.subtle} mt-1`}>
-              {skill.category || 'Uncategorized'}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            title="Edit skill"
-            onClick={() => onEdit(skill)}
-            className={`${buttonStyles.ghost} px-2 py-2 text-sm`}
-          >
-            Edit
-          </button>
-
-          <button
-            type="button"
-            title="Delete skill"
-            onClick={() => onDelete(skill)}
-            className="rounded-md px-2 py-2 text-sm text-[#C84444] transition-colors hover:bg-[#F7EBEB]"
-          >
-            Delete
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#D8D7CF] pt-4">
-        <div>
-          <p className={`${text.subtle} mb-2`}>PROFICIENCY</p>
-
-          {skill.level ? (
-            <span className={badgeStyles.primary}>
-              {skill.level}
-            </span>
+        {/* Skill logo */}
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#EAE9E3] bg-[#F8F8F5]">
+          {skill.logoUrl ? (
+            <img
+              src={skill.logoUrl}
+              alt={`${skill.name} logo`}
+              className="h-full w-full object-contain p-2"
+            />
           ) : (
-            <span className={badgeStyles.neutral}>
-              Not specified
+            <span className="text-lg font-semibold text-[#7C8066]">
+              {skill.name.charAt(0).toUpperCase()}
             </span>
           )}
         </div>
 
-        <div className="text-right">
-          <p className={`${text.subtle} mb-1`}>LOGO</p>
-          <span className={text.meta}>
-            {skill.logoUrl ? 'Uploaded' : 'Not uploaded'}
-          </span>
+        {/* Skill name and category */}
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-semibold text-[#171816]">
+            {skill.name}
+          </h3>
+
+          <p className="mt-1 truncate text-xs text-[#85867D]">
+            {skill.category || 'Uncategorized'}
+          </p>
+        </div>
+
+        {/* Actions */}
+        <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+
+          <button
+            type="button"
+            onClick={() => onEdit(skill)}
+            title="Edit skill"
+            aria-label={`Edit ${skill.name}`}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[#777870] transition-colors hover:bg-[#F2F1EC] hover:text-[#171816]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              className="h-4 w-4"
+            >
+              <path
+                d="M12 20h9"
+                strokeLinecap="round"
+              />
+              <path
+                d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onDelete(skill)}
+            title="Delete skill"
+            aria-label={`Delete ${skill.name}`}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[#99958E] transition-colors hover:bg-[#FBEFEE] hover:text-[#C84444]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              className="h-4 w-4"
+            >
+              <path
+                d="M3 6h18"
+                strokeLinecap="round"
+              />
+              <path
+                d="M8 6V4h8v2"
+                strokeLinecap="round"
+              />
+              <path
+                d="m19 6-1 14H6L5 6"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M10 11v5M14 11v5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
         </div>
       </div>
 
-      <div className="mt-5 rounded-md bg-[#F5F4EF] p-4">
-        <p className={`${text.meta} mb-3`}>Skill logo</p>
+      {/* Skill proficiency */}
+      <div className="mt-4 flex items-center justify-between border-t border-[#F0EFEA] pt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-[#92938A]">
+          Proficiency
+        </span>
 
-        <SkillLogoUpload
-          logoUrl={skill.logoUrl}
-          skillName={skill.name}
-          onUpload={(file) => onUploadLogo(skill.id, file)}
-          onDelete={() => onDeleteLogo(skill.id)}
-        />
+        <span className="rounded-md bg-[#F2F3ED] px-2.5 py-1 text-xs font-medium text-[#626B4E]">
+          {skill.level || 'Not specified'}
+        </span>
       </div>
+
+      {/* Compact logo management */}
+      <details className="mt-3 border-t border-[#F0EFEA] pt-3">
+        <summary className="cursor-pointer list-none text-xs font-medium text-[#777870] transition-colors hover:text-[#171816]">
+          <span className="flex items-center justify-between">
+            Manage logo
+            <span className="text-base">⌄</span>
+          </span>
+        </summary>
+
+        <div className="mt-3">
+          <SkillLogoUpload
+            logoUrl={skill.logoUrl}
+            skillName={skill.name}
+            onUpload={(file) => onUploadLogo(skill.id, file)}
+            onDelete={() => onDeleteLogo(skill.id)}
+          />
+        </div>
+      </details>
+
     </article>
   )
 }

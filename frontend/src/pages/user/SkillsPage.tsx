@@ -1,7 +1,7 @@
+
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type {  Skill, SkillOptions, } from '../../api/skills'
+
 import {
-  
   getSkills,
   getSkillOptions,
   createSkill,
@@ -11,16 +11,18 @@ import {
   deleteSkillLogo,
 } from '../../api/skills'
 
+import type { Skill, SkillOptions } from '../../api/skills'
+
 import SkillForm from '../../components/skills/SkillForm'
 import SkillsList from '../../components/skills/SkillsList'
 
 import {
   buttonStyles,
-  cardStyles,
   inputStyles,
+  cardStyles,
 } from '../../styles/components'
 
-import { text, radius } from '../../styles/theme'
+import { text } from '../../styles/theme'
 
 export default function SkillsPage() {
   const [skills, setSkills] = useState<Skill[]>([])
@@ -32,12 +34,17 @@ export default function SkillsPage() {
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [showForm, setShowForm] = useState(false)
 
+  const [showForm, setShowForm] = useState(false)
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null)
 
+  // DELETE MODAL STATE
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+  const [skillToDelete, setSkillToDelete] = useState<Skill | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
   const [search, setSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('All')
+  const [selectedCategory, setSelectedCategory] = useState('all')
 
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -54,10 +61,9 @@ export default function SkillsPage() {
 
       setSkills(skillsData)
       setOptions(optionsData)
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || 'Unable to load skills.'
-      )
+    } catch (err) {
+      console.error('Failed to load skills:', err)
+      setError('Unable to load skills. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -67,40 +73,32 @@ export default function SkillsPage() {
     loadSkills()
   }, [loadSkills])
 
-  // FILTER SKILLS
-  const filteredSkills = useMemo(() => {
-    return skills.filter((skill) => {
-      const matchesSearch =
-        skill.name.toLowerCase().includes(search.toLowerCase()) ||
-        (skill.category || '')
-          .toLowerCase()
-          .includes(search.toLowerCase())
-
-      const matchesCategory =
-        selectedCategory === 'All' ||
-        (skill.category || 'Other Skills') === selectedCategory
-
-      return matchesSearch && matchesCategory
-    })
-  }, [skills, search, selectedCategory])
-
-  // OPEN CREATE FORM
-  const handleAdd = () => {
+  // OPEN ADD SKILL MODAL
+  const handleAddSkill = () => {
     setEditingSkill(null)
-    setShowForm(true)
     setError('')
     setSuccess('')
+    setShowForm(true)
   }
 
-  // OPEN EDIT FORM
+  // OPEN EDIT SKILL MODAL
   const handleEdit = (skill: Skill) => {
     setEditingSkill(skill)
-    setShowForm(true)
     setError('')
     setSuccess('')
+    setShowForm(true)
   }
 
-  // CREATE OR UPDATE
+  // CLOSE ADD / EDIT MODAL
+  const handleCancel = () => {
+    if (saving) return
+
+    setShowForm(false)
+    setEditingSkill(null)
+    setError('')
+  }
+
+  // CREATE OR UPDATE SKILL
   const handleSubmit = async (data: {
     name: string
     category: string
@@ -112,10 +110,20 @@ export default function SkillsPage() {
       setSuccess('')
 
       if (editingSkill) {
-        await updateSkill(editingSkill.id, data)
+        await updateSkill(editingSkill.id, {
+          name: data.name,
+          category: data.category || null,
+          level: data.level || null,
+        })
+
         setSuccess('Skill updated successfully.')
       } else {
-        await createSkill(data)
+        await createSkill({
+          name: data.name,
+          category: data.category || null,
+          level: data.level || null,
+        })
+
         setSuccess('Skill added successfully.')
       }
 
@@ -124,285 +132,335 @@ export default function SkillsPage() {
 
       await loadSkills()
     } catch (err: any) {
+      console.error('Failed to save skill:', err)
+
       setError(
-        err.response?.data?.message || 'Unable to save skill.'
+        err.response?.data?.message ||
+        err.message ||
+        'Unable to save skill. Please try again.'
       )
+
       throw err
     } finally {
       setSaving(false)
     }
   }
 
-  // DELETE SKILL
-  const handleDelete = async (skill: Skill) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${skill.name}"? This action cannot be undone.`
-    )
+  // OPEN DELETE CONFIRMATION MODAL
+  const handleDelete = (skill: Skill) => {
+    setSkillToDelete(skill)
+    setError('')
+    setSuccess('')
+    setDeleteModalOpen(true)
+  }
 
-    if (!confirmed) return
+  // CLOSE DELETE CONFIRMATION MODAL
+  const handleCancelDelete = () => {
+    if (deleting) return
+
+    setDeleteModalOpen(false)
+    setSkillToDelete(null)
+  }
+
+  // CONFIRM DELETE SKILL
+  const confirmDelete = async () => {
+    if (!skillToDelete || deleting) return
 
     try {
+      setDeleting(true)
       setError('')
       setSuccess('')
 
-      await deleteSkill(skill.id)
+      await deleteSkill(skillToDelete.id)
 
       setSkills((previous) =>
-        previous.filter((item) => item.id !== skill.id)
+        previous.filter((item) => item.id !== skillToDelete.id)
       )
 
-      setSuccess(`${skill.name} deleted successfully.`)
+      setSuccess(`${skillToDelete.name} deleted successfully.`)
 
-      await loadSkills()
+      setDeleteModalOpen(false)
+      setSkillToDelete(null)
     } catch (err: any) {
+      console.error('Failed to delete skill:', err)
+
       setError(
-        err.response?.data?.message || 'Failed to delete skill.'
+        err.response?.data?.message ||
+        'Unable to delete skill. Please try again.'
       )
+    } finally {
+      setDeleting(false)
     }
   }
 
-  // UPLOAD OR REPLACE LOGO
+  // UPLOAD SKILL LOGO
   const handleUploadLogo = async (
     skillId: string,
     file: File
   ) => {
-    const updatedSkill = await uploadSkillLogo(skillId, file)
+    try {
+      const updatedSkill = await uploadSkillLogo(skillId, file)
 
-    setSkills((previous) =>
-      previous.map((skill) =>
-        skill.id === skillId ? updatedSkill : skill
+      setSkills((previous) =>
+        previous.map((skill) =>
+          skill.id === skillId ? updatedSkill : skill
+        )
       )
-    )
 
-    setSuccess('Skill logo uploaded successfully.')
+      setSuccess('Skill logo uploaded successfully.')
+    } catch (err: any) {
+      console.error('Logo upload failed:', err)
+
+      setError(
+        err.response?.data?.message ||
+        'Unable to upload skill logo.'
+      )
+
+      throw err
+    }
   }
 
-  // DELETE LOGO
+  // DELETE SKILL LOGO
   const handleDeleteLogo = async (skillId: string) => {
-    await deleteSkillLogo(skillId)
+    try {
+      await deleteSkillLogo(skillId)
 
-    setSkills((previous) =>
-      previous.map((skill) =>
-        skill.id === skillId
-          ? {
-              ...skill,
-              logoUrl: null,
-              logoPublicId: null,
-            }
-          : skill
+      setSkills((previous) =>
+        previous.map((skill) =>
+          skill.id === skillId
+            ? {
+                ...skill,
+                logoUrl: null,
+                logoPublicId: null,
+              }
+            : skill
+        )
       )
-    )
 
-    setSuccess('Skill logo removed successfully.')
+      setSuccess('Skill logo removed successfully.')
+    } catch (err: any) {
+      console.error('Logo deletion failed:', err)
+
+      setError(
+        err.response?.data?.message ||
+        'Unable to remove skill logo.'
+      )
+
+      throw err
+    }
   }
 
+  // FILTER SKILLS
+  const filteredSkills = useMemo(() => {
+    return skills.filter((skill) => {
+      const matchesSearch =
+        skill.name.toLowerCase().includes(search.toLowerCase()) ||
+        (skill.category || '')
+          .toLowerCase()
+          .includes(search.toLowerCase())
+
+      const matchesCategory =
+        selectedCategory === 'all' ||
+        skill.category === selectedCategory
+
+      return matchesSearch && matchesCategory
+    })
+  }, [skills, search, selectedCategory])
+
+  // SUMMARY DATA
   const totalSkills = skills.length
 
   const totalCategories = new Set(
-    skills.map((skill) => skill.category).filter(Boolean)
+    skills
+      .map((skill) => skill.category)
+      .filter(Boolean)
   ).size
 
   const skillsWithLogos = skills.filter(
     (skill) => Boolean(skill.logoUrl)
   ).length
 
-  const categoryFilters = [
-    'All',
-    ...Array.from(
-      new Set(
-        skills.map((skill) => skill.category || 'Other Skills')
-      )
-    ),
-  ]
-
-  if (loading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-[#D8D7CF] border-t-[#171816]" />
-          <p className={text.muted}>Loading your skills...</p>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <main className="min-h-screen bg-[#F5F4EF] px-5 py-8 md:px-8 lg:px-10">
-      <div className="mx-auto max-w-[1280px]">
+    <div className="min-h-screen space-y-8 bg-[#F5F4EF] p-4 md:p-8">
 
-        {/* PAGE HEADER */}
-        <div className="mb-9 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className={text.metaMono}>
-              PORTFOLIO MANAGEMENT / SKILLS
-            </p>
+      {/* PAGE HEADER */}
+      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+        <div>
+          <span className={text.metaMono}>
+            PORTFOLIO MANAGEMENT
+          </span>
 
-            <h1 className={`${text.h1} mt-3`}>
-              My Skills<span className="text-[#7C8066]">.</span>
-            </h1>
+          <h1 className={`${text.h1} mt-2`}>
+            My Skills
+          </h1>
 
-            <p className={`${text.muted} mt-3 max-w-xl`}>
-              Showcase your technical expertise, organize your
-              capabilities, and build a stronger professional profile.
-            </p>
-          </div>
+          <p className={`${text.muted} mt-2`}>
+            Manage your technical skills and professional expertise.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleAddSkill}
+          className={`${buttonStyles.primary} ${buttonStyles.sizes.md}`}
+        >
+          <span className="text-lg">+</span>
+          Add New Skill
+        </button>
+      </div>
+
+      {/* SUCCESS MESSAGE */}
+      {success && (
+        <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <span>{success}</span>
 
           <button
             type="button"
-            onClick={handleAdd}
-            className={`${buttonStyles.primary} ${buttonStyles.sizes.md}`}
+            onClick={() => setSuccess('')}
+            aria-label="Dismiss success message"
           >
-            <span className="text-lg">+</span>
-            Add new skill
+            ×
           </button>
         </div>
+      )}
 
-        {/* NOTIFICATIONS */}
-        {error && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-md border border-[#C84444]/30 bg-[#F7EBEB] px-4 py-3 text-sm text-[#C84444]">
-            <span>{error}</span>
-            <button
-              type="button"
-              onClick={() => setError('')}
-              aria-label="Dismiss error"
+      {/* ERROR MESSAGE */}
+      {error && (
+        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{error}</span>
+
+          <button
+            type="button"
+            onClick={() => setError('')}
+            aria-label="Dismiss error message"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {/* SUMMARY CARDS */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+        <div className={`${cardStyles.base} ${cardStyles.padding}`}>
+          <p className={text.muted}>Total Skills</p>
+
+          <h2 className="mt-3 text-3xl font-semibold text-[#171816]">
+            {totalSkills}
+          </h2>
+
+          <p className={`${text.subtle} mt-2`}>
+            Technical expertise added
+          </p>
+        </div>
+
+        <div className={`${cardStyles.base} ${cardStyles.padding}`}>
+          <p className={text.muted}>Categories</p>
+
+          <h2 className="mt-3 text-3xl font-semibold text-[#171816]">
+            {totalCategories}
+          </h2>
+
+          <p className={`${text.subtle} mt-2`}>
+            Skill categories
+          </p>
+        </div>
+
+        <div className={`${cardStyles.base} ${cardStyles.padding}`}>
+          <p className={text.muted}>Skill Logos</p>
+
+          <h2 className="mt-3 text-3xl font-semibold text-[#171816]">
+            {skillsWithLogos}
+          </h2>
+
+          <p className={`${text.subtle} mt-2`}>
+            Uploaded skill logos
+          </p>
+        </div>
+
+      </div>
+
+      {/* SEARCH AND FILTER */}
+      <div className={`${cardStyles.base} ${cardStyles.padding} space-y-5`}>
+        <div>
+          <h2 className={text.h3}>
+            Your technical expertise
+          </h2>
+
+          <p className={`${text.muted} mt-1`}>
+            Search, filter, edit, and organize your skills.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+          <div>
+            <label
+              htmlFor="skill-search"
+              className={text.label}
             >
-              ×
-            </button>
-          </div>
-        )}
+              Search skills
+            </label>
 
-        {success && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-md border border-[#27804B]/30 bg-[#E8F3EC] px-4 py-3 text-sm text-[#27804B]">
-            <span>{success}</span>
-            <button
-              type="button"
-              onClick={() => setSuccess('')}
-              aria-label="Dismiss notification"
-            >
-              ×
-            </button>
-          </div>
-        )}
-
-        {/* SUMMARY CARDS */}
-        <section className="mb-9 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className={`${cardStyles.base} ${cardStyles.padding}`}>
-            <div className="flex items-center justify-between">
-              <p className={text.meta}>TOTAL SKILLS</p>
-              <span className="text-xl text-[#7C8066]">✳</span>
-            </div>
-
-            <h2 className="mt-4 text-3xl font-semibold text-[#171816]">
-              {totalSkills.toString().padStart(2, '0')}
-            </h2>
-
-            <p className={`${text.subtle} mt-2`}>
-              Skills in your portfolio
-            </p>
-          </div>
-
-          <div className={`${cardStyles.base} ${cardStyles.padding}`}>
-            <div className="flex items-center justify-between">
-              <p className={text.meta}>CATEGORIES</p>
-              <span className="text-xl text-[#7C8066]">▦</span>
-            </div>
-
-            <h2 className="mt-4 text-3xl font-semibold text-[#171816]">
-              {totalCategories.toString().padStart(2, '0')}
-            </h2>
-
-            <p className={`${text.subtle} mt-2`}>
-              Technical skill groups
-            </p>
-          </div>
-
-          <div className={`${cardStyles.base} ${cardStyles.padding}`}>
-            <div className="flex items-center justify-between">
-              <p className={text.meta}>SKILL LOGOS</p>
-              <span className="text-xl text-[#7C8066]">◈</span>
-            </div>
-
-            <h2 className="mt-4 text-3xl font-semibold text-[#171816]">
-              {skillsWithLogos.toString().padStart(2, '0')}
-            </h2>
-
-            <p className={`${text.subtle} mt-2`}>
-              Skills with uploaded logos
-            </p>
-          </div>
-        </section>
-
-        {/* SKILL FORM */}
-        {showForm && (
-          <section className="mb-9">
-            <SkillForm
-              editingSkill={editingSkill}
-              categories={options.categories}
-              levels={options.levels}
-              saving={saving}
-              onSubmit={handleSubmit}
-              onCancel={() => {
-                setShowForm(false)
-                setEditingSkill(null)
-              }}
+            <input
+              id="skill-search"
+              type="search"
+              placeholder="Search by skill name..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className={`${inputStyles.base} mt-2`}
             />
-          </section>
-        )}
-
-        {/* SKILLS CONTENT */}
-        <section>
-          <div className="mb-6 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-            <div>
-              <h2 className={text.h2}>Your expertise</h2>
-              <p className={`${text.muted} mt-2`}>
-                Manage and organize your professional skills.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <input
-                type="search"
-                placeholder="Search skills..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className={`${inputStyles.base} sm:w-[230px]`}
-              />
-
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className={`${inputStyles.base} sm:w-[210px]`}
-              >
-                {categoryFilters.map((category) => (
-                  <option key={category} value={category}>
-                    {category === 'All'
-                      ? 'All categories'
-                      : category}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
 
-          <div className="mb-5 flex items-center justify-between border-b border-[#D8D7CF] pb-3">
-            <p className={text.meta}>
-              SHOWING {filteredSkills.length} OF {totalSkills} SKILLS
+          <div>
+            <label
+              htmlFor="skill-category-filter"
+              className={text.label}
+            >
+              Filter by category
+            </label>
+
+            <select
+              id="skill-category-filter"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className={`${inputStyles.base} mt-2`}
+            >
+              <option value="all">All categories</option>
+
+              {options.categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      {/* SKILLS LIST */}
+      <div className="space-y-5">
+
+        <div className="flex items-center justify-between">
+          <h2 className={text.h3}>
+            Your Skills
+          </h2>
+
+          <span className={text.subtle}>
+            {filteredSkills.length} skills
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="rounded-xl border border-[#D8D7CF] bg-white p-12 text-center">
+            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#D8D7CF] border-t-[#171816]" />
+
+            <p className={`${text.muted} mt-4`}>
+              Loading your skills...
             </p>
-
-            {(search || selectedCategory !== 'All') && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('')
-                  setSelectedCategory('All')
-                }}
-                className="text-xs font-medium text-[#7C8066] hover:text-[#171816]"
-              >
-                Clear filters
-              </button>
-            )}
           </div>
-
+        ) : (
           <SkillsList
             skills={filteredSkills}
             onEdit={handleEdit}
@@ -410,16 +468,130 @@ export default function SkillsPage() {
             onUploadLogo={handleUploadLogo}
             onDeleteLogo={handleDeleteLogo}
           />
-        </section>
+        )}
 
-        {/* FOOTER NOTE */}
-        <div className="mt-12 border-t border-[#D8D7CF] py-5">
-          <p className={text.subtle}>
-            Your skills are saved to your account and displayed
-            dynamically on your portfolio.
-          </p>
-        </div>
       </div>
-    </main>
+
+      {/* ADD / EDIT SKILL MODAL */}
+      {showForm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !saving) {
+              handleCancel()
+            }
+          }}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="skill-modal-title"
+          >
+            <SkillForm
+              editingSkill={editingSkill}
+              categories={options.categories}
+              levels={options.levels}
+              saving={saving}
+              onSubmit={handleSubmit}
+              onCancel={handleCancel}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION MODAL */}
+      {deleteModalOpen && skillToDelete && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !deleting
+            ) {
+              handleCancelDelete()
+            }
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-[#E3E2DA] bg-white p-6 shadow-2xl"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-modal-title"
+            aria-describedby="delete-modal-description"
+          >
+
+            {/* DELETE ICON */}
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FBEFEE] text-[#C84444]">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18" strokeLinecap="round" />
+                <path d="M8 6V4h8v2" strokeLinecap="round" />
+                <path
+                  d="m19 6-1 14H6L5 6"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M10 11v5M14 11v5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+
+            {/* MODAL CONTENT */}
+            <div className="mt-5">
+              <h2
+                id="delete-modal-title"
+                className="text-lg font-semibold text-[#171816]"
+              >
+                Delete skill?
+              </h2>
+
+              <p
+                id="delete-modal-description"
+                className="mt-2 text-sm leading-6 text-[#777870]"
+              >
+                Are you sure you want to delete{' '}
+                <span className="font-semibold text-[#171816]">
+                  {skillToDelete.name}
+                </span>
+                ? This action cannot be undone.
+              </p>
+            </div>
+
+            {/* MODAL BUTTONS */}
+            <div className="mt-7 flex justify-end gap-3">
+
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleCancelDelete}
+                className="rounded-md border border-[#D8D7CF] px-4 py-2.5 text-sm font-medium text-[#55564F] transition-colors hover:bg-[#F5F4EF] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={confirmDelete}
+                className="rounded-md bg-[#C84444] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#AE3636] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {deleting ? 'Deleting...' : 'Delete Skill'}
+              </button>
+
+            </div>
+
+          </div>
+        </div>
+      )}
+
+    </div>
   )
 }

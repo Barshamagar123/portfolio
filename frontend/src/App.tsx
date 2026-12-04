@@ -1,5 +1,6 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminLayout from './components/admin/AdminLayout'
@@ -10,6 +11,7 @@ import Dashboard from './pages/admin/Dashboard'
 import UsersList from './pages/admin/UsersList'
 import UserDetail from './pages/admin/UserDetail'
 import Themes from './pages/admin/Themes'
+
 import UserLogin from './pages/login/UserLogin'
 import ChangePassword from './pages/login/ChangePassword'
 
@@ -23,7 +25,8 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Public auth pages */}
+
+          {/* Public authentication pages */}
           <Route path="/admin/login" element={<Login />} />
           <Route path="/login" element={<UserLogin />} />
           <Route path="/change-password" element={<ChangePassword />} />
@@ -42,29 +45,44 @@ export default function App() {
           {/* Protected user area */}
           <Route element={<ProtectedRoute allowedRole="USER" />}>
             <Route element={<UserLayout />}>
+
               <Route
                 path="/user/profile/setup"
                 element={<ProfileSetup />}
               />
-              <Route 
-              path="/user/profile/details"
-              element={<ProfileDetails />} 
+
+              <Route
+                path="/user/profile/details"
+                element={<ProfileDetails />}
               />
 
               <Route
                 path="/user/dashboard"
                 element={<UserDashboard />}
               />
-<Route
-path='/user/skills'
-element={<SkillsPage />} />
+
+              {/* Skills page */}
+              <Route
+                path="/user/skills"
+                element={<SkillsPage />}
+              />
+
               {/* Add more user routes here */}
+
             </Route>
           </Route>
 
-          {/* Fallbacks */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          {/* Fallback routes */}
+          <Route
+            path="/"
+            element={<Navigate to="/login" replace />}
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/login" replace />}
+          />
+
         </Routes>
       </BrowserRouter>
     </AuthProvider>
