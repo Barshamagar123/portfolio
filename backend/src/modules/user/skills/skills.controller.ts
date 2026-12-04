@@ -1,5 +1,6 @@
-import { Response } from 'express'
-import { AuthRequest } from '../../../middleware/auth.middleware'
+
+import type { Response } from 'express'
+import type { AuthRequest } from '../../../middleware/auth.middleware'
 import * as service from './skills.services'
 
 // GET ALL SKILLS
@@ -12,10 +13,11 @@ export async function getSkillsHandler(
 
     return res.status(200).json({
       success: true,
+      message: 'Skills retrieved successfully',
       data,
     })
   } catch (error) {
-    console.error(error)
+    console.error('GET SKILLS ERROR:', error)
 
     return res.status(500).json({
       success: false,
@@ -34,10 +36,11 @@ export async function getSkillOptionsHandler(
 
     return res.status(200).json({
       success: true,
+      message: 'Skill options retrieved successfully',
       data,
     })
   } catch (error) {
-    console.error(error)
+    console.error('GET SKILL OPTIONS ERROR:', error)
 
     return res.status(500).json({
       success: false,
@@ -83,19 +86,18 @@ export async function createSkillHandler(
       })
     }
 
-    const data = await service.createSkill(req.user!.userId, {
-      name,
-      category,
-      level,
-    })
+    const data = await service.createSkill(
+      req.user!.userId,
+      { name, category, level }
+    )
 
     return res.status(201).json({
       success: true,
-      message: 'Skill added successfully',
+      message: 'Skill created successfully',
       data,
     })
   } catch (error: any) {
-    console.error(error)
+    console.error('CREATE SKILL ERROR:', error)
 
     if (error.code === 'P2002') {
       return res.status(409).json({
@@ -106,7 +108,7 @@ export async function createSkillHandler(
 
     return res.status(500).json({
       success: false,
-      message: 'Failed to add skill',
+      message: 'Failed to create skill',
     })
   }
 }
@@ -164,6 +166,8 @@ export async function updateSkillHandler(
       data,
     })
   } catch (error: any) {
+    console.error('UPDATE SKILL ERROR:', error)
+
     if (error.message === 'SKILL_NOT_FOUND') {
       return res.status(404).json({
         success: false,
@@ -178,8 +182,6 @@ export async function updateSkillHandler(
       })
     }
 
-    console.error(error)
-
     return res.status(500).json({
       success: false,
       message: 'Failed to update skill',
@@ -187,7 +189,7 @@ export async function updateSkillHandler(
   }
 }
 
-// UPLOAD SKILL LOGO
+// UPLOAD OR REPLACE SKILL LOGO
 export async function uploadSkillLogoHandler(
   req: AuthRequest,
   res: Response
@@ -214,6 +216,8 @@ export async function uploadSkillLogoHandler(
       data,
     })
   } catch (error: any) {
+    console.error('UPLOAD SKILL LOGO ERROR:', error)
+
     if (error.message === 'SKILL_NOT_FOUND') {
       return res.status(404).json({
         success: false,
@@ -221,7 +225,12 @@ export async function uploadSkillLogoHandler(
       })
     }
 
-    console.error(error)
+    if (error.message === 'LOGO_FILE_REQUIRED') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a logo image',
+      })
+    }
 
     return res.status(500).json({
       success: false,
@@ -249,6 +258,8 @@ export async function deleteSkillLogoHandler(
       data,
     })
   } catch (error: any) {
+    console.error('DELETE SKILL LOGO ERROR:', error)
+
     if (error.message === 'SKILL_NOT_FOUND') {
       return res.status(404).json({
         success: false,
@@ -262,8 +273,6 @@ export async function deleteSkillLogoHandler(
         message: 'This skill does not have a logo',
       })
     }
-
-    console.error(error)
 
     return res.status(500).json({
       success: false,
@@ -280,21 +289,24 @@ export async function deleteSkillHandler(
   try {
     const { skillId } = req.params
 
-    await service.deleteSkill(req.user!.userId, skillId)
+    await service.deleteSkill(
+      req.user!.userId,
+      skillId
+    )
 
     return res.status(200).json({
       success: true,
       message: 'Skill deleted successfully',
     })
   } catch (error: any) {
+    console.error('DELETE SKILL ERROR:', error)
+
     if (error.message === 'SKILL_NOT_FOUND') {
       return res.status(404).json({
         success: false,
         message: 'Skill not found',
       })
     }
-
-    console.error(error)
 
     return res.status(500).json({
       success: false,

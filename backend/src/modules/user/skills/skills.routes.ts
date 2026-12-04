@@ -1,36 +1,37 @@
 
 import { Router } from 'express'
-import * as controller from './skills.controller'
+import * as c from './skills.controller'
 import { auth } from '../../../middleware/auth.middleware'
-import {
-  upload,
-  uploadErrorHandler,
-} from '../../../middleware/upload.middleware'
+import { upload } from '../../../middleware/upload.middleware'
 
 const router = Router()
 
+// Protect all skill routes
 router.use(auth)
 
-router.get('/', controller.getSkillsHandler)
-router.get('/options', controller.getSkillOptionsHandler)
-router.post('/', controller.createSkillHandler)
-router.put('/:skillId', controller.updateSkillHandler)
+// Get all skills
+router.get('/', c.getSkillsHandler)
 
+// Get skill categories and levels
+router.get('/options', c.getSkillOptionsHandler)
+
+// Create skill
+router.post('/', c.createSkillHandler)
+
+// Update skill
+router.put('/:skillId', c.updateSkillHandler)
+
+// Upload or replace skill logo — field name must be "logo"
 router.post(
   '/:skillId/logo',
-  (req, res, next) => {
-    upload.single('logo')(req, res, (err) => {
-      if (err) {
-        return uploadErrorHandler(err, req, res, next)
-      }
-
-      next()
-    })
-  },
-  controller.uploadSkillLogoHandler
+  upload.single('logo'),
+  c.uploadSkillLogoHandler
 )
 
-router.delete('/:skillId/logo', controller.deleteSkillLogoHandler)
-router.delete('/:skillId', controller.deleteSkillHandler)
+// Delete skill logo
+router.delete('/:skillId/logo', c.deleteSkillLogoHandler)
+
+// Delete skill
+router.delete('/:skillId', c.deleteSkillHandler)
 
 export default router

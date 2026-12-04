@@ -1,4 +1,9 @@
+
 import api from './axios'
+
+// ============================================
+// SKILL TYPES
+// ============================================
 
 export interface Skill {
   id: string
@@ -30,13 +35,22 @@ export interface SkillPayload {
   level?: string | null
 }
 
+// ============================================
 // GET ALL SKILLS
+// ============================================
+
 export const getSkills = async (): Promise<Skill[]> => {
-  const response = await api.get<ApiResponse<Skill[]>>('/api/user/skills')
+  const response = await api.get<ApiResponse<Skill[]>>(
+    '/api/user/skills'
+  )
+
   return response.data.data
 }
 
-// GET DYNAMIC OPTIONS
+// ============================================
+// GET DYNAMIC SKILL OPTIONS
+// ============================================
+
 export const getSkillOptions = async (): Promise<SkillOptions> => {
   const response = await api.get<ApiResponse<SkillOptions>>(
     '/api/user/skills/options'
@@ -45,7 +59,10 @@ export const getSkillOptions = async (): Promise<SkillOptions> => {
   return response.data.data
 }
 
+// ============================================
 // CREATE SKILL
+// ============================================
+
 export const createSkill = async (
   payload: SkillPayload
 ): Promise<Skill> => {
@@ -57,7 +74,10 @@ export const createSkill = async (
   return response.data.data
 }
 
+// ============================================
 // UPDATE SKILL
+// ============================================
+
 export const updateSkill = async (
   skillId: string,
   payload: SkillPayload
@@ -70,30 +90,50 @@ export const updateSkill = async (
   return response.data.data
 }
 
-// UPLOAD OR REPLACE LOGO
+// ============================================
+// UPLOAD OR REPLACE SKILL LOGO
+// ============================================
+
 export const uploadSkillLogo = async (
   skillId: string,
   file: File
 ): Promise<Skill> => {
+  if (!file) {
+    throw new Error('Please select a logo to upload.')
+  }
+
   const formData = new FormData()
+
+  // This field name must match upload.single('logo') in Express.
   formData.append('logo', file)
 
   const response = await api.post<ApiResponse<Skill>>(
     `/api/user/skills/${skillId}/logo`,
-    formData
+    formData,
+    {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    }
   )
 
   return response.data.data
 }
 
-// DELETE LOGO
+// ============================================
+// DELETE SKILL LOGO
+// ============================================
+
 export const deleteSkillLogo = async (
   skillId: string
 ): Promise<void> => {
   await api.delete(`/api/user/skills/${skillId}/logo`)
 }
 
+// ============================================
 // DELETE SKILL
+// ============================================
+
 export const deleteSkill = async (
   skillId: string
 ): Promise<void> => {

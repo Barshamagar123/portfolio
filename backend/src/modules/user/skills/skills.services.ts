@@ -1,3 +1,4 @@
+
 import { prisma } from '../../../config/prisma'
 import {
   uploadToCloudinary,
@@ -12,23 +13,17 @@ export async function getSkills(userId: string) {
   })
 }
 
-// GET DYNAMIC CATEGORIES AND LEVELS
+// GET SKILL OPTIONS
 export async function getSkillOptions(userId: string) {
   const [categories, levels] = await Promise.all([
     prisma.skill.findMany({
-      where: {
-        userId,
-        category: { not: null },
-      },
+      where: { userId, category: { not: null } },
       select: { category: true },
       distinct: ['category'],
     }),
 
     prisma.skill.findMany({
-      where: {
-        userId,
-        level: { not: null },
-      },
+      where: { userId, level: { not: null } },
       select: { level: true },
       distinct: ['level'],
     }),
@@ -75,15 +70,10 @@ export async function updateSkill(
   }
 ) {
   const skill = await prisma.skill.findFirst({
-    where: {
-      id: skillId,
-      userId,
-    },
+    where: { id: skillId, userId },
   })
 
-  if (!skill) {
-    throw new Error('SKILL_NOT_FOUND')
-  }
+  if (!skill) throw new Error('SKILL_NOT_FOUND')
 
   return prisma.skill.update({
     where: { id: skillId },
@@ -91,11 +81,9 @@ export async function updateSkill(
       ...(data.name !== undefined && {
         name: data.name.trim(),
       }),
-
       ...(data.category !== undefined && {
         category: data.category?.trim() || null,
       }),
-
       ...(data.level !== undefined && {
         level: data.level?.trim() || null,
       }),
@@ -110,50 +98,54 @@ export async function uploadSkillLogo(
   file: Express.Multer.File
 ) {
   const skill = await prisma.skill.findFirst({
-    where: {
-      id: skillId,
-      userId,
-    },
+    where: { id: skillId, userId },
   })
 
   if (!skill) {
     throw new Error('SKILL_NOT_FOUND')
   }
 
+  if (!file) {
+    throw new Error('LOGO_FILE_REQUIRED')
+  }
+
+  // Upload the new image first.
   const uploaded = await uploadToCloudinary(
     file,
     `portfolio/skills/${userId}`
   )
 
+  let updatedSkill
+
   try {
-    const updatedSkill = await prisma.skill.update({
+    // Save the new image details in PostgreSQL.
+    updatedSkill = await prisma.skill.update({
       where: { id: skillId },
       data: {
         logoUrl: uploaded.secure_url,
         logoPublicId: uploaded.public_id,
       },
     })
-
-    // Delete old logo only after the database has been updated.
-    if (skill.logoPublicId) {
-      try {
-        await deleteFromCloudinary(skill.logoPublicId)
-      } catch (error) {
-        console.error('Failed to delete previous skill logo:', error)
-      }
-    }
-
-    return updatedSkill
   } catch (error) {
-    // Avoid leaving a newly uploaded image behind if the database update fails.
+    // Clean up the new image if database saving fails.
     try {
       await deleteFromCloudinary(uploaded.public_id)
-    } catch (deleteError) {
-      console.error('Failed to clean up uploaded logo:', deleteError)
+    } catch (cleanupError) {
+      console.error('Cloudinary cleanup failed:', cleanupError)
     }
 
     throw error
   }
+
+  // Delete the previous image in the background.
+  // Do not make the user wait for this cleanup.
+  if (skill.logoPublicId) {
+    void deleteFromCloudinary(skill.logoPublicId).catch((error) => {
+      console.error('Previous logo deletion failed:', error)
+    })
+  }
+
+  return updatedSkill
 }
 
 // DELETE SKILL LOGO
@@ -162,21 +154,17 @@ export async function deleteSkillLogo(
   skillId: string
 ) {
   const skill = await prisma.skill.findFirst({
-    where: {
-      id: skillId,
-      userId,
-    },
+    where: { id: skillId, userId },
   })
 
-  if (!skill) {
-    throw new Error('SKILL_NOT_FOUND')
-  }
+  if (!skill) throw new Error('SKILL_NOT_FOUND')
 
   if (!skill.logoPublicId) {
     throw new Error('SKILL_LOGO_NOT_FOUND')
   }
 
-  await prisma.skill.update({
+  // Delete from database first.
+  const updatedSkill = await prisma.skill.update({
     where: { id: skillId },
     data: {
       logoUrl: null,
@@ -184,14 +172,14 @@ export async function deleteSkillLogo(
     },
   })
 
+  // Delete from Cloudinary.
   try {
     await deleteFromCloudinary(skill.logoPublicId)
   } catch (error) {
-    console.error('Failed to delete Cloudinary skill logo:', error)
-    throw new Error('SKILL_LOGO_DELETE_FAILED')
+    console.error('Cloudinary logo deletion failed:', error)
   }
 
-  return { message: 'Skill logo deleted successfully' }
+  return updatedSkill
 }
 
 // DELETE SKILL
@@ -200,28 +188,19 @@ export async function deleteSkill(
   skillId: string
 ) {
   const skill = await prisma.skill.findFirst({
-    where: {
-      id: skillId,
-      userId,
-    },
+    where: { id: skillId, userId },
   })
 
-  if (!skill) {
-    throw new Error('SKILL_NOT_FOUND')
-  }
+  if (!skill) throw new Error('SKILL_NOT_FOUND')
 
-  // Delete the database record first.
   await prisma.skill.delete({
     where: { id: skillId },
   })
 
-  // Then delete its Cloudinary image if one exists.
   if (skill.logoPublicId) {
-    try {
-      await deleteFromCloudinary(skill.logoPublicId)
-    } catch (error) {
-      console.error('Failed to delete skill logo from Cloudinary:', error)
-    }
+    void deleteFromCloudinary(skill.logoPublicId).catch((error) => {
+      console.error('Cloudinary cleanup failed:', error)
+    })
   }
 
   return { message: 'Skill deleted successfully' }

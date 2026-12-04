@@ -1,6 +1,9 @@
+
 import { useRef, useState } from 'react'
+import type React from 'react'
+
 import { buttonStyles } from '../../styles/components'
-import { motion, radius, text } from '../../styles/theme'
+import { radius, text } from '../../styles/theme'
 
 interface Props {
   logoUrl: string | null
@@ -9,6 +12,14 @@ interface Props {
   onDelete: () => Promise<void>
 }
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024
+
+const ALLOWED_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+]
+
 export default function SkillLogoUpload({
   logoUrl,
   skillName,
@@ -16,52 +27,101 @@ export default function SkillLogoUpload({
   onDelete,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
+
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
-  const handleUpload = async (file?: File) => {
+  // ============================================
+  // UPLOAD LOGO
+  // ============================================
+
+  const handleUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0]
+
     if (!file) return
 
-    if (!file.type.startsWith('image/')) {
-      setError('Please select a valid image.')
+    setError('')
+    setSuccess('')
+
+    // Validate image format
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setError(
+        'Unsupported image format. Please select a PNG, JPG, or WebP image.'
+      )
+      event.target.value = ''
       return
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Image size must be less than 5 MB.')
+    // Validate image size
+    if (file.size > MAX_FILE_SIZE) {
+      setError(
+        'Your image is too large. Maximum file size is 5 MB. Please choose a smaller image.'
+      )
+      event.target.value = ''
       return
     }
 
     try {
       setUploading(true)
-      setError('')
+
       await onUpload(file)
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || 'Failed to upload logo.'
+
+      setSuccess(
+        `${skillName} logo uploaded successfully!`
       )
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Failed to upload logo. Please try again.'
+
+      setError(message)
     } finally {
       setUploading(false)
-      if (inputRef.current) inputRef.current.value = ''
+
+      if (inputRef.current) {
+        inputRef.current.value = ''
+      }
     }
   }
+
+  // ============================================
+  // DELETE LOGO
+  // ============================================
 
   const handleDelete = async () => {
     try {
       setUploading(true)
       setError('')
+      setSuccess('')
+
       await onDelete()
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || 'Failed to remove logo.'
-      )
+
+      setSuccess('Logo removed successfully!')
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Failed to remove logo. Please try again.'
+
+      setError(message)
     } finally {
       setUploading(false)
     }
   }
 
+  // ============================================
+  // RENDER
+  // ============================================
+
   return (
     <div className="space-y-3">
+
+      {/* LOGO PREVIEW */}
+
       <div
         className={`relative flex h-16 w-16 items-center justify-center overflow-hidden border border-[#D8D7CF] bg-[#F5F4EF] ${radius.lg}`}
       >
@@ -78,19 +138,27 @@ export default function SkillLogoUpload({
         )}
       </div>
 
+      {/* UPLOAD AND REMOVE BUTTONS */}
+
       <div className="flex flex-wrap gap-2">
+
         <input
           ref={inputRef}
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/svg+xml"
+          accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
           hidden
-          onChange={(e) => handleUpload(e.target.files?.[0])}
+          disabled={uploading}
+          onChange={handleUpload}
         />
 
         <button
           type="button"
           disabled={uploading}
-          onClick={() => inputRef.current?.click()}
+          onClick={() => {
+            setError('')
+            setSuccess('')
+            inputRef.current?.click()
+          }}
           className={`${buttonStyles.secondary} ${buttonStyles.sizes.sm}`}
         >
           {uploading
@@ -107,18 +175,39 @@ export default function SkillLogoUpload({
             onClick={handleDelete}
             className={`${buttonStyles.ghost} ${buttonStyles.sizes.sm} text-[#C84444]`}
           >
-            Remove
+            {uploading ? 'Please wait...' : 'Remove'}
           </button>
         )}
       </div>
 
+      {/* UPLOAD INSTRUCTIONS */}
+
       <p className={text.subtle}>
-        PNG, JPG, SVG or WebP · Maximum 5 MB
+        PNG, JPG or WebP · Maximum 5 MB
       </p>
 
+      {/* ERROR MESSAGE */}
+
       {error && (
-        <p className="text-xs text-[#C84444]">{error}</p>
+        <p
+          className="text-xs text-[#C84444]"
+          role="alert"
+        >
+          {error}
+        </p>
       )}
+
+      {/* SUCCESS MESSAGE */}
+
+      {success && (
+        <p
+          className="text-xs font-medium text-green-700"
+          role="status"
+        >
+          {success}
+        </p>
+      )}
+
     </div>
   )
 }
