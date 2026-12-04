@@ -1,8 +1,9 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
+import ToastProvider from './components/common/ToastProvider'
+
 import AdminLayout from './components/admin/AdminLayout'
 import UserLayout from './components/user/UserLayout'
 
@@ -24,8 +25,10 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
+        {/* Global toast notifications */}
+        <ToastProvider />
 
+        <Routes>
           {/* Public authentication pages */}
           <Route path="/admin/login" element={<Login />} />
           <Route path="/login" element={<UserLogin />} />
@@ -45,7 +48,6 @@ export default function App() {
           {/* Protected user area */}
           <Route element={<ProtectedRoute allowedRole="USER" />}>
             <Route element={<UserLayout />}>
-
               <Route
                 path="/user/profile/setup"
                 element={<ProfileSetup />}
@@ -61,14 +63,10 @@ export default function App() {
                 element={<UserDashboard />}
               />
 
-              {/* Skills page */}
               <Route
                 path="/user/skills"
                 element={<SkillsPage />}
               />
-
-              {/* Add more user routes here */}
-
             </Route>
           </Route>
 
@@ -82,7 +80,6 @@ export default function App() {
             path="*"
             element={<Navigate to="/login" replace />}
           />
-
         </Routes>
       </BrowserRouter>
     </AuthProvider>
