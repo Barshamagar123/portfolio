@@ -20,6 +20,7 @@ import UserDashboard from './pages/user/Dashboard'
 import ProfileSetup from './pages/user/ProfileSetup'
 import ProfileDetails from './pages/user/ProfileDetails'
 import SkillsPage from './pages/user/SkillsPage'
+import Services from './pages/user/Services'
 
 export default function App() {
   return (
@@ -66,6 +67,11 @@ export default function App() {
               <Route
                 path="/user/skills"
                 element={<SkillsPage />}
+              />
+
+              <Route
+                path="/user/services"
+                element={<Services />}
               />
             </Route>
           </Route>
