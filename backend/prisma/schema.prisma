@@ -37,6 +37,8 @@ model User {
   experience  Experience[]
   education   Education[]
   projects    Project[]
+    services    Service[]          // ← NEW
+
   socialLinks SocialLink[]
 
   inquiries Inquiry[]
@@ -71,7 +73,25 @@ model Theme {
 
   userSettings UserSettings[]
 }
+model Service {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  title       String
+  description String?
+  icon       String?
+  iconUrl     String?      // ← NEW: uploaded image URL (Cloudinary)
+
+  order       Int      @default(0)
+  isActive    Boolean  @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@index([userId])
+  @@index([userId, order])
+}
 model UserSettings {
   id           String  @id @default(cuid())
   userId       String  @unique
