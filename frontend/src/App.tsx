@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
 import { AuthProvider } from './context/AuthContext'
@@ -22,12 +23,12 @@ import ProfileDetails from './pages/user/ProfileDetails'
 import SkillsPage from './pages/user/SkillsPage'
 import Services from './pages/user/Services'
 import ProjectsPage from './pages/user/ProjectsPage'
+import ExperiencePage from './pages/user/ExperiencePage'
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        {/* Global toast notifications */}
         <ToastProvider />
 
         <Routes>
@@ -50,6 +51,7 @@ export default function App() {
           {/* Protected user area */}
           <Route element={<ProtectedRoute allowedRole="USER" />}>
             <Route element={<UserLayout />}>
+
               <Route
                 path="/user/profile/setup"
                 element={<ProfileSetup />}
@@ -74,9 +76,18 @@ export default function App() {
                 path="/user/services"
                 element={<Services />}
               />
+
               <Route
-              path="/user/projects"
-              element={<ProjectsPage />} />
+                path="/user/projects"
+                element={<ProjectsPage />}
+              />
+
+              {/* Experience is now inside UserLayout */}
+              <Route
+                path="/user/experiences"
+                element={<ExperiencePage />}
+              />
+
             </Route>
           </Route>
 
