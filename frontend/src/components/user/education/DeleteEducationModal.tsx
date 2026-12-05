@@ -1,106 +1,69 @@
 
-import { useState } from 'react'
-import { deleteEducation } from '../../../api/education'
 import type { Education } from '../../../api/education'
+import Button from '../../../ui/Button'
+import { TrashIcon } from '../../../ui/Icons'
 
 interface Props {
-  open: boolean
   education: Education | null
-  onClose: () => void
-  onSuccess: () => void | Promise<void>
+  deleting: boolean
+  onCancel: () => void
+  onConfirm: () => void
 }
 
 export default function DeleteEducationModal({
-  open,
   education,
-  onClose,
-  onSuccess,
+  deleting,
+  onCancel,
+  onConfirm,
 }: Props) {
-  const [deleting, setDeleting] = useState(false)
-  const [error, setError] = useState('')
-
-  if (!open || education === null) return null
-
-  // TypeScript now knows selectedEducation is not null
-  const selectedEducation = education
-
-  async function handleDelete() {
-    try {
-      setDeleting(true)
-      setError('')
-
-      await deleteEducation(selectedEducation.id)
-      await onSuccess()
-    } catch (err: unknown) {
-      const message =
-        typeof err === 'object' &&
-        err !== null &&
-        'response' in err &&
-        typeof err.response === 'object' &&
-        err.response !== null &&
-        'data' in err.response &&
-        typeof err.response.data === 'object' &&
-        err.response.data !== null &&
-        'error' in err.response.data
-          ? String(err.response.data.error)
-          : 'Unable to delete this education record. Please try again.'
-
-      setError(message)
-    } finally {
-      setDeleting(false)
-    }
-  }
+  if (!education) return null
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !deleting) {
-          onClose()
-        }
-      }}
-    >
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-xl text-red-600">
-          !
+    <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4">
+      <div
+        className="bg-[#F5F4EF] rounded-2xl w-full max-w-md p-6 shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-education-title"
+      >
+        <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-4">
+          <TrashIcon />
         </div>
 
-        <h2 className="mt-4 text-lg font-semibold text-[#171816]">
+        <h2
+          id="delete-education-title"
+          className="text-lg font-semibold text-[#171816]"
+        >
           Delete education?
         </h2>
 
-        <p className="mt-2 text-sm leading-6 text-[#77786F]">
-          Are you sure you want to delete{' '}
-          <strong className="text-[#34352F]">
-            {selectedEducation.institution}
+        <p className="text-sm text-[#777870] mt-2 leading-6">
+          Are you sure you want to delete your education record from{' '}
+          <strong className="text-[#171816]">
+            {education.institution}
           </strong>
           ? This action cannot be undone.
         </p>
 
-        {error && (
-          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        <div className="mt-6 flex justify-end gap-3">
-          <button
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-7">
+          <Button
             type="button"
-            onClick={onClose}
+            variant="secondary"
+            onClick={onCancel}
             disabled={deleting}
-            className="rounded-lg border border-[#D8D7CF] px-4 py-2.5 text-sm font-medium text-[#34352F] transition hover:bg-[#F5F4EF] disabled:opacity-50"
           >
             Cancel
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
-            onClick={handleDelete}
-            disabled={deleting}
-            className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            variant="danger"
+            loading={deleting}
+            onClick={onConfirm}
+            leftIcon={<TrashIcon />}
           >
-            {deleting ? 'Deleting...' : 'Delete education'}
-          </button>
+            Delete Education
+          </Button>
         </div>
       </div>
     </div>

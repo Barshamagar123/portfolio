@@ -1,11 +1,13 @@
 
 import { useEffect, useState } from 'react'
+
 import {
   getExperiences,
   createExperience,
   updateExperience,
   deleteExperience,
 } from '../../api/experience'
+
 import type {
   Experience,
   ExperiencePayload,
@@ -22,10 +24,9 @@ import {
   radius,
   spacing,
 } from '../../styles/theme'
-import { buttonStyles } from '../../styles/components'
+
+import Button from '../../ui/Button'
 import { PlusIcon } from '../../ui/Icons'
-
-
 
 export default function ExperiencePage() {
   const [experiences, setExperiences] = useState<Experience[]>([])
@@ -39,6 +40,7 @@ export default function ExperiencePage() {
   const [deleteTarget, setDeleteTarget] = useState<Experience | null>(null)
   const [deleting, setDeleting] = useState(false)
 
+  // LOAD EXPERIENCE RECORDS
   async function load() {
     setLoading(true)
     setError('')
@@ -61,23 +63,32 @@ export default function ExperiencePage() {
     load()
   }, [])
 
+  // OPEN CREATE MODAL
   function openCreate() {
     setEditing(null)
     setShowModal(true)
   }
 
+  // OPEN EDIT MODAL
   function openEdit(experience: Experience) {
     setEditing(experience)
     setShowModal(true)
   }
 
+  // CREATE / UPDATE SUCCESS
   async function handleSuccess() {
+    const message = editing
+      ? 'Experience updated successfully.'
+      : 'Experience added successfully.'
+
     setShowModal(false)
     setEditing(null)
-    setSuccess(editing ? 'Experience updated successfully.' : 'Experience added successfully.')
+    setSuccess(message)
+
     await load()
   }
 
+  // DELETE EXPERIENCE
   async function handleDelete() {
     if (!deleteTarget) return
 
@@ -124,13 +135,16 @@ export default function ExperiencePage() {
           </p>
         </div>
 
-        <button
+        {/* ADD EXPERIENCE BUTTON */}
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
           onClick={openCreate}
-          className={buttonStyles.primary}
+          leftIcon={<PlusIcon />}
         >
-          <PlusIcon />
           Add Experience
-        </button>
+        </Button>
       </div>
 
       {/* ERROR MESSAGE */}
