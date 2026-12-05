@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   createProject,
   updateProject,
   uploadCoverImage,
   uploadGalleryImage,
+  deleteGalleryImage,
   getProjectSuggestions,
   type Project,
   type ProjectInput,
   type ProjectSuggestions,
+  type ProjectImage,
 } from '../../api/userProjects'
 import ProjectImageUpload from './ProjectImageUpload'
 import TagsInput from './TagsInput'
@@ -109,7 +111,6 @@ export default function ProjectModal({ open, editing, onClose, onSuccess }: Prop
         projectId = created.id
       }
 
-      // Upload pending cover after project created
       if (pendingCover && projectId) {
         try {
           await uploadCoverImage(projectId, pendingCover)
@@ -486,9 +487,6 @@ export default function ProjectModal({ open, editing, onClose, onSuccess }: Prop
 }
 
 // ─── Gallery Uploader sub-component ───
-import { useRef } from 'react'
-import { uploadGalleryImage, deleteGalleryImage, type ProjectImage } from '../../api/userProjects'
-
 function GalleryUploader({
   projectId,
   images,
