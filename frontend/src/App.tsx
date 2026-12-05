@@ -21,6 +21,7 @@ import ProfileSetup from './pages/user/ProfileSetup'
 import ProfileDetails from './pages/user/ProfileDetails'
 import SkillsPage from './pages/user/SkillsPage'
 import Services from './pages/user/Services'
+import ProjectsPage from './pages/user/ProjectsPage'
 
 export default function App() {
   return (
@@ -73,6 +74,9 @@ export default function App() {
                 path="/user/services"
                 element={<Services />}
               />
+              <Route
+              path="/user/projects"
+              element={<ProjectsPage />} />
             </Route>
           </Route>
 

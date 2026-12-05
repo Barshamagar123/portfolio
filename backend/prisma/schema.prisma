@@ -150,7 +150,55 @@ model Project {
   description String?
   imageUrl    String?
   link        String?
+  githubUrl   String?
+  category    String?
+
+
   tags        String[]
+
+    // ─── Flags ───
+  isFeatured  Boolean  @default(false)
+  isPublished Boolean  @default(true)
+
+  // ─── Display order ───
+  order       Int      @default(0)
+
+  // ─── Detail page fields ───
+  slug            String?   @unique
+  fullDescription String?
+  problem         String?
+  solution        String?
+  role            String?
+  duration        String?
+  clientName      String?
+  demoUrl         String?
+  docsUrl         String?
+
+  // ─── Relations ───
+  galleryImages ProjectImage[]
+
+  // ─── Timestamps ───
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@index([userId])
+  @@index([userId, order])
+  @@index([userId, isPublished])
+  @@index([slug])
+}
+model ProjectImage {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  url         String
+  caption     String?
+  order       Int      @default(0)
+
+  createdAt   DateTime @default(now())
+
+  @@index([projectId])
+  @@index([projectId, order])
 }
 
 model SocialLink {

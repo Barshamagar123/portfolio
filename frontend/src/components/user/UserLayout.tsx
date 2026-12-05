@@ -6,6 +6,7 @@ const NAV = [
   { href: '/user/dashboard', label: 'Dashboard', icon: '◉' },
   { href: '/user/profile/details', label: 'Profile', icon: '◐' },
   { href: '/user/skills', label: 'Skills', icon: '◑' },
+    { href: '/user/services', label: 'Services', icon: '◑' },
   { href: '/user/experience', label: 'Experience', icon: '◒' },
   { href: '/user/education', label: 'Education', icon: '◓' },
   { href: '/user/projects', label: 'Projects', icon: '◔' },
