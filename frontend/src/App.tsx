@@ -24,6 +24,7 @@ import SkillsPage from './pages/user/SkillsPage'
 import Services from './pages/user/Services'
 import ProjectsPage from './pages/user/ProjectsPage'
 import ExperiencePage from './pages/user/ExperiencePage'
+import EducationPage from './pages/user/EducationPage'
 
 export default function App() {
   return (
@@ -87,7 +88,9 @@ export default function App() {
                 path="/user/experiences"
                 element={<ExperiencePage />}
               />
-
+<Route
+path="/user/educations"
+element={<EducationPage />} />
             </Route>
           </Route>
 
