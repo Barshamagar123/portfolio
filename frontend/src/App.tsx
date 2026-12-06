@@ -26,6 +26,7 @@ import ProjectsPage from './pages/user/ProjectsPage'
 import ExperiencePage from './pages/user/ExperiencePage'
 import EducationPage from './pages/user/EducationPage'
 import SocialLinksPage from './pages/user/SocialLinksPage'
+import AppearancePage from './pages/user/AppearancePage'
 
 export default function App() {
   return (
@@ -95,6 +96,9 @@ export default function App() {
               <Route
                 path="/user/socials"
                 element={<SocialLinksPage />} />
+                <Route
+                path="/user/appearance"
+                element={<AppearancePage />} />
             </Route>
           </Route>
 

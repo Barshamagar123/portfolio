@@ -7,6 +7,7 @@ import projectsRoutes from './projects/projects.routes'
 import experienceRoutes from './experience/experience.routes'
 import educationRoutes from './education/education.routes'
 import socialRoutes from './social/social.routes'
+import appearanceRoutes from './appearance/appearance.routes'
 
 const router = Router()
 
@@ -18,5 +19,6 @@ router.use('/projects',projectsRoutes)
 router.use('/experience',experienceRoutes)
 router.use('/education',educationRoutes)
 router.use('/social', socialRoutes)   // ← ADD
+router.use('/appearance', appearanceRoutes)   // ← ADD
 
 export default router
