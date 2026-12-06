@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
 import { AuthProvider } from './context/AuthContext'
@@ -28,6 +27,12 @@ import EducationPage from './pages/user/EducationPage'
 import SocialLinksPage from './pages/user/SocialLinksPage'
 import AppearancePage from './pages/user/AppearancePage'
 
+
+import PublicPortfolio from './pages/PublicPortfolio'
+import ProjectDetailPage from './pages/ProjectDetailPage'
+import SettingsPage from './pages/user/SettingsPage'
+import PreviewPage from './pages/user/PreviewPage'
+
 export default function App() {
   return (
     <AuthProvider>
@@ -35,12 +40,12 @@ export default function App() {
         <ToastProvider />
 
         <Routes>
-          {/* Public authentication pages */}
+          {/* ─── Public authentication pages ─── */}
           <Route path="/admin/login" element={<Login />} />
           <Route path="/login" element={<UserLogin />} />
           <Route path="/change-password" element={<ChangePassword />} />
 
-          {/* Protected admin area */}
+          {/* ─── Protected admin area ─── */}
           <Route element={<ProtectedRoute allowedRole="SUPERADMIN" />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin" element={<Dashboard />} />
@@ -51,67 +56,33 @@ export default function App() {
             </Route>
           </Route>
 
-          {/* Protected user area */}
+          {/* ─── Protected user area ─── */}
           <Route element={<ProtectedRoute allowedRole="USER" />}>
             <Route element={<UserLayout />}>
-
-              <Route
-                path="/user/profile/setup"
-                element={<ProfileSetup />}
-              />
-
-              <Route
-                path="/user/profile/details"
-                element={<ProfileDetails />}
-              />
-
-              <Route
-                path="/user/dashboard"
-                element={<UserDashboard />}
-              />
-
-              <Route
-                path="/user/skills"
-                element={<SkillsPage />}
-              />
-
-              <Route
-                path="/user/services"
-                element={<Services />}
-              />
-
-              <Route
-                path="/user/projects"
-                element={<ProjectsPage />}
-              />
-
-              {/* Experience is now inside UserLayout */}
-              <Route
-                path="/user/experiences"
-                element={<ExperiencePage />}
-              />
-              <Route
-                path="/user/educations"
-                element={<EducationPage />} />
-              <Route
-                path="/user/socials"
-                element={<SocialLinksPage />} />
-                <Route
-                path="/user/appearance"
-                element={<AppearancePage />} />
+              <Route path="/user/profile/setup" element={<ProfileSetup />} />
+              <Route path="/user/profile/details" element={<ProfileDetails />} />
+              <Route path="/user/dashboard" element={<UserDashboard />} />
+              <Route path="/user/skills" element={<SkillsPage />} />
+              <Route path="/user/services" element={<Services />} />
+              <Route path="/user/projects" element={<ProjectsPage />} />
+              <Route path="/user/experiences" element={<ExperiencePage />} />
+              <Route path="/user/educations" element={<EducationPage />} />
+              <Route path="/user/socials" element={<SocialLinksPage />} />
+              <Route path="/user/appearance" element={<AppearancePage />} />
+              <Route path="/user/preview" element={<PreviewPage />} />
+              <Route path="/user/settings" element={<SettingsPage />} />
             </Route>
           </Route>
 
-          {/* Fallback routes */}
-          <Route
-            path="/"
-            element={<Navigate to="/login" replace />}
-          />
+          {/* ─── PUBLIC portfolio pages (no auth) ─── */}
+          {/* Project detail — BEFORE /:username */}
+          <Route path="/:username/projects/:slug" element={<ProjectDetailPage />} />
+          {/* Portfolio — must be LAST (catches /:username) */}
+          <Route path="/:username" element={<PublicPortfolio />} />
 
-          <Route
-            path="*"
-            element={<Navigate to="/login" replace />}
-          />
+          {/* ─── Fallback routes ─── */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
