@@ -226,6 +226,15 @@ model SocialLink {
   user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   platform String
   url      String
+  label     String?          // ← NEW: custom display name (optional)
+
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([userId, platform])   // one link per platform per user
+  @@index([userId])
+  @@index([userId, order])
 }
 
 model Inquiry {
