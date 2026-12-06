@@ -243,8 +243,9 @@ model Inquiry {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name        String
   email       String
+  phone String?
   projectType String?
-  budget      String?
+
   message     String
   isRead      Boolean  @default(false)
   isReplied   Boolean  @default(false)
