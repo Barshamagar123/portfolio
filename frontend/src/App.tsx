@@ -27,11 +27,11 @@ import EducationPage from './pages/user/EducationPage'
 import SocialLinksPage from './pages/user/SocialLinksPage'
 import AppearancePage from './pages/user/AppearancePage'
 
-
 import PublicPortfolio from './pages/PublicPortfolio'
 import ProjectDetailPage from './pages/ProjectDetailPage'
 import SettingsPage from './pages/user/SettingsPage'
 import PreviewPage from './pages/user/PreviewPage'
+import InquiriesPage from './pages/user/InquiriesPage'
 
 export default function App() {
   return (
@@ -70,14 +70,13 @@ export default function App() {
               <Route path="/user/socials" element={<SocialLinksPage />} />
               <Route path="/user/appearance" element={<AppearancePage />} />
               <Route path="/user/preview" element={<PreviewPage />} />
+              <Route path="/user/inquiry" element={<InquiriesPage/>} />
               <Route path="/user/settings" element={<SettingsPage />} />
             </Route>
           </Route>
 
           {/* ─── PUBLIC portfolio pages (no auth) ─── */}
-          {/* Project detail — BEFORE /:username */}
           <Route path="/:username/projects/:slug" element={<ProjectDetailPage />} />
-          {/* Portfolio — must be LAST (catches /:username) */}
           <Route path="/:username" element={<PublicPortfolio />} />
 
           {/* ─── Fallback routes ─── */}
