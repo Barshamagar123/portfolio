@@ -1,6 +1,30 @@
 import { Request, Response } from 'express'
 import * as service from './public.service'
 
+export async function getPublishedPortfolioHandler(req: Request, res: Response) {
+  try {
+    const data = await service.getPublishedPortfolio(req.params.username)
+    return res.json(data)
+  } catch (err: any) {
+    if (err.message === 'PORTFOLIO_NOT_FOUND')
+      return res.status(404).json({ error: 'Portfolio not found' })
+    console.error('Get public portfolio error:', err)
+    return res.status(500).json({ error: 'Server error' })
+  }
+}
+
+export async function getPublishedProjectHandler(req: Request, res: Response) {
+  try {
+    const project = await service.getPublishedProject(req.params.username, req.params.slug)
+    return res.json(project)
+  } catch (err: any) {
+    if (err.message === 'PROJECT_NOT_FOUND')
+      return res.status(404).json({ error: 'Project not found' })
+    console.error('Get public project error:', err)
+    return res.status(500).json({ error: 'Server error' })
+  }
+}
+
 // ─────────────────────────────────────────────
 // POST /api/public/:username/inquiry
 // ─────────────────────────────────────────────

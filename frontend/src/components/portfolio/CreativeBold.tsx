@@ -1,4 +1,5 @@
 import type { PreviewData } from '../../api/userPreview'
+import { getProjectHref, isExternalProjectLink } from './portfolio-links'
 
 export default function CreativeBold({ data }: { data: PreviewData }) {
   const accent = data.settings.primaryColor || '#FF4D00'
@@ -84,9 +85,9 @@ export default function CreativeBold({ data }: { data: PreviewData }) {
             {data.projects.map((p, i) => (
               <a
                 key={p.id}
-                href={p.link || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={getProjectHref(data, p)}
+                target={isExternalProjectLink(data, p) ? '_blank' : undefined}
+                rel={isExternalProjectLink(data, p) ? 'noopener noreferrer' : undefined}
                 className="group block"
               >
                 {p.imageUrl && (

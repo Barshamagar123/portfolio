@@ -1,4 +1,5 @@
 import type { PreviewData } from '../../api/userPreview'
+import { getProjectHref, isExternalProjectLink } from './portfolio-links'
 
 export default function CorporateClean({ data }: { data: PreviewData }) {
   const accent = data.settings.primaryColor || '#1E40AF'
@@ -135,9 +136,9 @@ export default function CorporateClean({ data }: { data: PreviewData }) {
             {data.projects.map((p) => (
               <a
                 key={p.id}
-                href={p.link || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={getProjectHref(data, p)}
+                target={isExternalProjectLink(data, p) ? '_blank' : undefined}
+                rel={isExternalProjectLink(data, p) ? 'noopener noreferrer' : undefined}
                 className="block border border-[#E5E7EB] rounded-lg overflow-hidden hover:border-[#1F2937] transition group"
               >
                 <div className="grid grid-cols-1 md:grid-cols-3">

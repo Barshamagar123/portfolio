@@ -1,5 +1,16 @@
 import { prisma } from '../../../config/prisma'
 
+const SUPPORTED_TEMPLATE_KEYS = new Set([
+  'minimal-light',
+  'minimal-dark',
+  'modern-gradient',
+  'corporate-clean',
+  'creative-bold',
+  'elegant-serif',
+  'neon-cyber',
+  'pastel-soft',
+])
+
 export async function createTheme(data: {
   name: string
   description?: string
@@ -7,6 +18,10 @@ export async function createTheme(data: {
   templateKey: string
   isDefault?: boolean
 }) {
+  if (!SUPPORTED_TEMPLATE_KEYS.has(data.templateKey)) {
+    throw new Error('UNSUPPORTED_TEMPLATE_KEY')
+  }
+
   const exists = await prisma.theme.findUnique({
     where: { templateKey: data.templateKey },
   })
@@ -33,6 +48,9 @@ export async function listThemes() {
 export async function updateTheme(id: string, data: any) {
   const theme = await prisma.theme.findUnique({ where: { id } })
   if (!theme) throw new Error('THEME_NOT_FOUND')
+  if (data.templateKey && !SUPPORTED_TEMPLATE_KEYS.has(data.templateKey)) {
+    throw new Error('UNSUPPORTED_TEMPLATE_KEY')
+  }
 
   if (data.isDefault === true) {
     await prisma.theme.updateMany({

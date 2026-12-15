@@ -9,8 +9,14 @@ export async function getPreviewData(userId: string, themeOverride?: string) {
     include: {
       profile: true,
       skills: { orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] },
-      experience: { orderBy: { startDate: 'desc' } },
-      education: { orderBy: { year: 'desc' } },
+      experience: {
+        where: { isPublished: true },
+        orderBy: { startDate: 'desc' },
+      },
+      education: {
+        where: { isPublished: true },
+        orderBy: { year: 'desc' },
+      },
       projects: {
         where: { isPublished: true },
         orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
@@ -30,15 +36,16 @@ export async function getPreviewData(userId: string, themeOverride?: string) {
   if (!user) throw new Error('USER_NOT_FOUND')
 
   // Determine which theme to use
-  let themeKey = user.settings?.theme?.templateKey || 'minimal-light'
+  let selectedTheme = user.settings?.theme ?? null
   if (themeOverride) {
     const overrideTheme = await prisma.theme.findUnique({
       where: { templateKey: themeOverride },
     })
     if (overrideTheme && overrideTheme.isActive) {
-      themeKey = overrideTheme.templateKey
+      selectedTheme = overrideTheme
     }
   }
+  const themeKey = selectedTheme?.templateKey || 'minimal-light'
 
   return {
     // User info
@@ -125,7 +132,7 @@ export async function getPreviewData(userId: string, themeOverride?: string) {
     // Theme settings
     settings: {
       themeKey,
-      themeName: user.settings?.theme?.name ?? 'Minimal Light',
+      themeName: selectedTheme?.name ?? 'Minimal Light',
       primaryColor: user.settings?.primaryColor ?? '#000000',
       font: user.settings?.font ?? 'Inter',
     },

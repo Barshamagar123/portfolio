@@ -12,6 +12,8 @@ export async function createThemeHandler(req: AuthRequest, res: Response) {
   } catch (err: any) {
     if (err.message === 'TEMPLATE_KEY_TAKEN')
       return res.status(409).json({ error: 'templateKey already exists' })
+    if (err.message === 'UNSUPPORTED_TEMPLATE_KEY')
+      return res.status(400).json({ error: 'Choose a template that has a portfolio renderer' })
     return res.status(500).json({ error: 'Server error' })
   }
 }
@@ -32,6 +34,8 @@ export async function updateThemeHandler(req: AuthRequest, res: Response) {
   } catch (err: any) {
     if (err.message === 'THEME_NOT_FOUND')
       return res.status(404).json({ error: 'Theme not found' })
+    if (err.message === 'UNSUPPORTED_TEMPLATE_KEY')
+      return res.status(400).json({ error: 'Choose a template that has a portfolio renderer' })
     return res.status(500).json({ error: 'Server error' })
   }
 }

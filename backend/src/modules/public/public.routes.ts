@@ -1,9 +1,14 @@
 import { Router } from 'express'
-import { submitInquiryHandler } from './public.controller'
+import {
+	getPublishedPortfolioHandler,
+	getPublishedProjectHandler,
+	submitInquiryHandler,
+} from './public.controller'
 
 const router = Router()
 
-// POST /api/public/:username/inquiry
+router.get('/:username', getPublishedPortfolioHandler)
+router.get('/:username/projects/:slug', getPublishedProjectHandler)
 router.post('/:username/inquiry', submitInquiryHandler)
 
 export default router

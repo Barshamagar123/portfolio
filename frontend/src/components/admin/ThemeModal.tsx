@@ -23,6 +23,17 @@ const EMPTY: CreateThemeInput = {
   isDefault: false,
 }
 
+const TEMPLATE_OPTIONS = [
+  ['minimal-light', 'Minimal Light'],
+  ['minimal-dark', 'Minimal Dark'],
+  ['modern-gradient', 'Modern Gradient'],
+  ['corporate-clean', 'Corporate Clean'],
+  ['creative-bold', 'Creative Bold'],
+  ['elegant-serif', 'Elegant Serif'],
+  ['neon-cyber', 'Neon Cyber'],
+  ['pastel-soft', 'Pastel Soft'],
+] as const
+
 export default function ThemeModal({ open, editing, onClose, onSuccess }: Props) {
   const [form, setForm] = useState<CreateThemeInput>(EMPTY)
   const [isActive, setIsActive] = useState(true)
@@ -144,17 +155,23 @@ export default function ThemeModal({ open, editing, onClose, onSuccess }: Props)
             <label className={`block ${fonts.body} text-[13px] font-medium text-[#171816] mb-2`}>
               Template Key <span className="text-[#C84444]">*</span>
             </label>
-            <input
-              type="text"
+            <select
               required
               value={form.templateKey}
               onChange={(e) => update('templateKey', e.target.value)}
-              placeholder="minimal-dark"
               disabled={!!editing}
               className={`${inputStyles.base} font-mono disabled:bg-[#F5F4EF] disabled:text-[#999994] disabled:cursor-not-allowed`}
-            />
+            >
+              <option value="" disabled>Select a built-in portfolio layout</option>
+              {editing && !TEMPLATE_OPTIONS.some(([key]) => key === editing.templateKey) && (
+                <option value={editing.templateKey}>{editing.templateKey} · unsupported legacy layout</option>
+              )}
+              {TEMPLATE_OPTIONS.map(([key, label]) => (
+                <option key={key} value={key}>{label} · {key}</option>
+              ))}
+            </select>
             <p className={`${fonts.mono} text-[11px] text-[#999994] mt-1.5`}>
-              Unique identifier (a-z, 0-9, dashes). Cannot be changed after creation.
+              Only layouts with a built-in portfolio renderer can be offered to users. This key cannot be changed after creation.
             </p>
           </div>
 

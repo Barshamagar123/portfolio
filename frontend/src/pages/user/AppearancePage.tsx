@@ -1,19 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   getAppearance,
   updateAppearance,
-  removeTheme,
   SUPPORTED_FONTS,
   type AppearanceData,
+  type AppearanceInput,
   type Theme,
 } from '../../api/userAppearance'
+import { getPreviewData, type PreviewData } from '../../api/userPreview'
 import ThemeCard from '../../components/user/ThemeCard'
-import { colors, fonts, radius, motion, spacing } from '../../styles/theme'
-import { buttonStyles, inputStyles } from '../../styles/components'
+import { getThemeComponent, THEME_MAP } from '../../components/portfolio/theme-map'
+import { fonts, spacing } from '../../styles/theme'
 
 const COLOR_PRESETS = [
-  { name: 'Ink Black', value: '#171816' },
-  { name: 'Muted Olive', value: '#7C8066' },
+  { name: 'Ink', value: '#171816' },
+  { name: 'Olive', value: '#7C8066' },
   { name: 'Indigo', value: '#6366F1' },
   { name: 'Rose', value: '#C84444' },
   { name: 'Emerald', value: '#27804B' },
@@ -23,323 +25,347 @@ const COLOR_PRESETS = [
   { name: 'Pink', value: '#EC4899' },
 ]
 
+const DEFAULT_COLOR = '#171816'
+const DEFAULT_FONT = 'Inter'
+
+interface AppearanceDraft {
+  themeKey: string
+  primaryColor: string
+  font: string
+}
+
 export default function AppearancePage() {
+  const location = useLocation()
+  const appearanceDraft = (location.state as { appearanceDraft?: AppearanceDraft } | null)?.appearanceDraft
   const [data, setData] = useState<AppearanceData | null>(null)
+  const [previewData, setPreviewData] = useState<PreviewData | null>(null)
+  const [saved, setSaved] = useState<AppearanceInput | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-
   const [selectedThemeId, setSelectedThemeId] = useState<string | null>(null)
-  const [primaryColor, setPrimaryColor] = useState('#000000')
-  const [font, setFont] = useState('Inter')
+  const [primaryColor, setPrimaryColor] = useState(DEFAULT_COLOR)
+  const [font, setFont] = useState(DEFAULT_FONT)
 
   async function load() {
     setLoading(true)
     setError('')
     try {
-      const result = await getAppearance()
-      setData(result)
-      setSelectedThemeId(result.current.themeId)
-      setPrimaryColor(result.current.primaryColor || '#000000')
-      setFont(result.current.font || 'Inter')
+      const [appearance, portfolio] = await Promise.all([getAppearance(), getPreviewData()])
+      const defaultTheme = appearance.themes.find((theme) => theme.isDefault) ?? appearance.themes[0]
+      const selection: AppearanceInput = {
+        themeId: appearance.current.themeId ?? defaultTheme?.id ?? null,
+        primaryColor: appearance.current.primaryColor || DEFAULT_COLOR,
+        font: appearance.current.font || DEFAULT_FONT,
+      }
+      const draftTheme = appearanceDraft
+        ? appearance.themes.find((theme) => theme.templateKey === appearanceDraft.themeKey)
+        : undefined
+      setData(appearance)
+      setPreviewData(portfolio)
+      setSaved(selection)
+      setSelectedThemeId(draftTheme?.id ?? selection.themeId ?? null)
+      setPrimaryColor(appearanceDraft?.primaryColor ?? selection.primaryColor ?? DEFAULT_COLOR)
+      setFont(appearanceDraft?.font ?? selection.font ?? DEFAULT_FONT)
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to load appearance')
+      setError(err.response?.data?.error || 'We could not load your appearance settings.')
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    load()
+    void load()
   }, [])
 
+  const selectedTheme = data?.themes.find((theme) => theme.id === selectedThemeId)
+  const hasValidColor = /^#[\da-fA-F]{6}$/.test(primaryColor)
+  const hasChanges = Boolean(
+    saved &&
+      (saved.themeId !== selectedThemeId ||
+        saved.primaryColor !== primaryColor ||
+        saved.font !== font),
+  )
+  const preview = useMemo(() => {
+    if (!previewData) return null
+    return {
+      ...previewData,
+      settings: {
+        ...previewData.settings,
+        themeKey: selectedTheme?.templateKey ?? 'minimal-light',
+        themeName: selectedTheme?.name ?? 'Minimal Light',
+        primaryColor: hasValidColor ? primaryColor : (saved?.primaryColor ?? DEFAULT_COLOR),
+        font,
+      },
+    }
+  }, [font, hasValidColor, previewData, primaryColor, saved?.primaryColor, selectedTheme])
+
   async function handleSave() {
+    if (!hasValidColor) {
+      setError('Enter a valid hex color, such as #7C8066.')
+      return
+    }
     setSaving(true)
     setError('')
     setSuccess('')
     try {
-      await updateAppearance({
-        themeId: selectedThemeId,
-        primaryColor,
-        font,
-      })
-      setSuccess('Appearance saved successfully')
-      await load()
+      const updated = await updateAppearance({ themeId: selectedThemeId, primaryColor, font })
+      const selection: AppearanceInput = {
+        themeId: updated.themeId,
+        primaryColor: updated.primaryColor,
+        font: updated.font,
+      }
+      setSaved(selection)
+      setSelectedThemeId(selection.themeId ?? null)
+      setPrimaryColor(selection.primaryColor ?? DEFAULT_COLOR)
+      setFont(selection.font ?? DEFAULT_FONT)
+      setSuccess('Your appearance is saved and ready to publish.')
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to save')
+      setError(err.response?.data?.error || 'We could not save your appearance settings.')
     } finally {
       setSaving(false)
     }
   }
 
-  async function handleReset() {
-    if (!confirm('Reset to default theme settings?')) return
-    setSaving(true)
+  function discardChanges() {
+    if (!saved) return
+    setSelectedThemeId(saved.themeId ?? null)
+    setPrimaryColor(saved.primaryColor ?? DEFAULT_COLOR)
+    setFont(saved.font ?? DEFAULT_FONT)
     setError('')
     setSuccess('')
-    try {
-      await removeTheme()
-      setSuccess('Theme removed')
-      await load()
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to reset')
-    } finally {
-      setSaving(false)
-    }
   }
 
   function selectTheme(theme: Theme) {
+    if (!THEME_MAP[theme.templateKey]) return
     setSelectedThemeId(theme.id)
     setSuccess('')
   }
 
   if (loading) {
     return (
-      <div className={`${spacing.pagePadding} ${spacing.sectionPy} max-w-[1400px] mx-auto`}>
-        <div className="animate-pulse space-y-4">
-          <div className={`h-8 bg-[#F5F4EF] rounded w-1/3`} />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className={`aspect-video bg-[#F5F4EF] ${radius.lg}`} />
-            ))}
+      <div className={`${spacing.pagePadding} py-10 max-w-375 mx-auto`}>
+        <div className="animate-pulse space-y-6">
+          <div className="h-9 w-64 rounded-lg bg-[#E8E7E1]" />
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(420px,0.9fr)]">
+            <div className="h-155 rounded-2xl bg-[#E8E7E1]" />
+            <div className="h-155 rounded-2xl bg-[#E8E7E1]" />
           </div>
         </div>
       </div>
     )
   }
 
-  const selectedTheme = data?.themes.find((t) => t.id === selectedThemeId)
+  const ThemeComponent = getThemeComponent(selectedTheme?.templateKey ?? 'minimal-light')
+  const unsupportedSelection = Boolean(selectedTheme && !THEME_MAP[selectedTheme.templateKey])
 
   return (
-    <div className={`${spacing.pagePadding} ${spacing.sectionPy} max-w-[1400px] mx-auto`}>
-      {/* Header */}
-      <div className={`mb-10 pb-8 border-b border-[#D8D7CF]`}>
-        <p className={`${fonts.mono} text-[11px] uppercase tracking-wider ${colors.accent} mb-2`}>
-          Content / Appearance
-        </p>
-        <h1 className={`${fonts.heading} text-[36px] lg:text-[42px] font-semibold leading-[1.1] tracking-[-0.02em] ${colors.text}`}>
-          Appearance
-        </h1>
-        <p className={`text-[15px] ${colors.textMuted} mt-2`}>
-          Choose how your portfolio looks to visitors
-        </p>
-      </div>
+    <div className={`${spacing.pagePadding} py-8 lg:py-10 max-w-375 mx-auto`}>
+      <header className="mb-8 flex flex-col gap-5 border-b border-[#D8D7CF] pb-7 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className={`${fonts.mono} mb-2 text-[10px] uppercase tracking-[0.18em] text-[#7C8066]`}>
+            Portfolio / Design studio
+          </p>
+          <h1 className={`${fonts.heading} text-[34px] font-semibold leading-tight tracking-[-0.03em] text-[#171816] sm:text-[40px]`}>
+            Make it yours.
+          </h1>
+          <p className="mt-2 max-w-xl text-[14px] leading-6 text-[#777870]">
+            Choose a direction, tune the details, and see your real portfolio update before you save.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/user/preview"
+            state={{ appearanceDraft: { themeKey: selectedTheme?.templateKey ?? 'minimal-light', primaryColor, font } }}
+            className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#D8D7CF] bg-white px-4 text-[13px] font-medium text-[#333530] transition hover:border-[#999994] hover:bg-[#FAFAF8]"
+          >
+            Open full preview <span aria-hidden="true" className="ml-2">↗</span>
+          </Link>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || !hasChanges || !hasValidColor || unsupportedSelection}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#171816] px-4 text-[13px] font-semibold text-white transition hover:bg-[#333530] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            {saving && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+            {saving ? 'Saving…' : 'Save changes'}
+          </button>
+        </div>
+      </header>
 
-      {/* Alerts */}
-      {error && (
-        <div className={`mb-6 ${colors.dangerBg} border border-[#C84444]/30 ${colors.danger} p-4 ${radius.md} text-[14px]`}>
-          {error}
+      {(error || success) && (
+        <div
+          role={error ? 'alert' : 'status'}
+          className={`mb-6 rounded-xl border px-4 py-3 text-[13px] ${
+            error
+              ? 'border-[#C84444]/25 bg-[#F7EBEB] text-[#A83636]'
+              : 'border-[#27804B]/25 bg-[#EDF5EF] text-[#21683E]'
+          }`}
+        >
+          {error || success}
         </div>
       )}
-      {success && (
-        <div className={`mb-6 ${colors.successBg} border border-[#27804B]/30 ${colors.success} p-4 ${radius.md} text-[14px]`}>
-          {success}
-        </div>
-      )}
 
-      {/* Current Theme Summary */}
-      {selectedTheme && (
-        <div className={`mb-8 bg-white ${radius.lg} border border-[#D8D7CF] p-6 flex items-center gap-6 flex-wrap`}>
-          <div className={`w-20 h-20 ${radius.md} bg-[#F5F4EF] overflow-hidden flex-shrink-0`}>
-            {selectedTheme.previewUrl ? (
-              <img src={selectedTheme.previewUrl} alt={selectedTheme.name} className="w-full h-full object-cover" />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.08fr)_minmax(420px,0.92fr)]">
+        <section className="min-w-0 space-y-6">
+          <div className="rounded-2xl border border-[#E1E0DA] bg-white p-5 shadow-[0_8px_28px_rgba(23,24,22,0.035)] sm:p-6">
+            <div className="mb-5 flex items-start justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F0F0EA] text-[11px] font-semibold text-[#55584A]">1</span>
+                  <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#171816]">Choose a layout</h2>
+                </div>
+                <p className="ml-8 mt-1 text-[12px] leading-5 text-[#777870]">Pick the structure and visual mood that fit your work.</p>
+              </div>
+              <span className="shrink-0 rounded-full bg-[#F5F4EF] px-2.5 py-1 text-[11px] font-medium text-[#777870]">
+                {data?.themes.filter((theme) => THEME_MAP[theme.templateKey]).length ?? 0} ready to use
+              </span>
+            </div>
+
+            {unsupportedSelection && (
+              <p className="mb-4 rounded-lg border border-[#D99A32]/30 bg-[#FFF8E9] px-3 py-2 text-[12px] text-[#795A1D]">
+                This saved theme is no longer available. Choose an active layout below to replace it.
+              </p>
+            )}
+
+            {data?.themes.length ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+                {data.themes.map((theme) => (
+                  <ThemeCard
+                    key={theme.id}
+                    theme={theme}
+                    isSelected={selectedThemeId === theme.id}
+                    isAvailable={Boolean(THEME_MAP[theme.templateKey])}
+                    onSelect={() => selectTheme(theme)}
+                  />
+                ))}
+              </div>
             ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <span className={`${fonts.mono} text-[10px] ${colors.textMuted}`}>
-                  {selectedTheme.templateKey}
-                </span>
+              <div className="rounded-xl border border-dashed border-[#D8D7CF] bg-[#FAFAF8] p-8 text-center">
+                <p className="text-[14px] font-medium text-[#333530]">No themes are available yet</p>
+                <p className="mt-1 text-[12px] text-[#777870]">Please check back later or contact your administrator.</p>
               </div>
             )}
           </div>
-          <div className="flex-1">
-            <p className={`${fonts.mono} text-[10px] uppercase tracking-wider ${colors.accent} mb-1`}>
-              Current Theme
-            </p>
-            <h3 className={`${fonts.heading} text-[20px] font-semibold ${colors.text}`}>
-              {selectedTheme.name}
-            </h3>
-            <div className="flex items-center gap-4 mt-2">
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-4 h-4 rounded border border-[#D8D7CF]"
-                  style={{ backgroundColor: primaryColor }}
-                />
-                <span className={`${fonts.mono} text-[11px] ${colors.textMuted}`}>
-                  {primaryColor}
-                </span>
+
+          <div className="rounded-2xl border border-[#E1E0DA] bg-white p-5 shadow-[0_8px_28px_rgba(23,24,22,0.035)] sm:p-6">
+            <div className="mb-5 flex items-start gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F0F0EA] text-[11px] font-semibold text-[#55584A]">2</span>
+              <div>
+                <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#171816]">Refine the details</h2>
+                <p className="mt-1 text-[12px] leading-5 text-[#777870]">Your accent color and typeface update across supported layouts.</p>
               </div>
-              <span className={`${fonts.mono} text-[11px] ${colors.textMuted}`}>
-                {font}
-              </span>
-            </div>
-          </div>
-          <button
-            onClick={handleReset}
-            disabled={saving}
-            className={`text-[13px] ${colors.danger} hover:bg-[#F7EBEB] px-3 py-2 ${radius.sm} ${motion.fast}`}
-          >
-            Reset
-          </button>
-        </div>
-      )}
-
-      {/* Theme Grid */}
-      <div className="mb-10">
-        <h2 className={`${fonts.heading} text-[20px] font-semibold ${colors.text} mb-1`}>
-          Available Themes
-        </h2>
-        <p className={`text-[13px] ${colors.textMuted} mb-5`}>
-          Click a theme to preview and select it
-        </p>
-
-        {data?.themes.length === 0 ? (
-          <div className={`bg-white ${radius.lg} border border-[#D8D7CF] p-12 text-center`}>
-            <p className={`${colors.textMuted}`}>
-              No themes available. Contact support.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {data?.themes.map((theme) => (
-              <ThemeCard
-                key={theme.id}
-                theme={theme}
-                isSelected={selectedThemeId === theme.id}
-                onSelect={() => selectTheme(theme)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Customization */}
-      <div className={`bg-white ${radius.lg} border border-[#D8D7CF] p-6 lg:p-8`}>
-        <h2 className={`${fonts.heading} text-[20px] font-semibold ${colors.text} mb-1`}>
-          Customization
-        </h2>
-        <p className={`text-[13px] ${colors.textMuted} mb-6`}>
-          Personalize your theme's accent color and typography
-        </p>
-
-        <div className="space-y-6">
-          {/* Primary Color */}
-          <div>
-            <label className={`block text-[13px] font-medium ${colors.text} mb-3`}>
-              Primary Color
-            </label>
-
-            <div className="flex items-center gap-3 mb-3">
-              <input
-                type="color"
-                value={primaryColor}
-                onChange={(e) => setPrimaryColor(e.target.value)}
-                className="w-12 h-12 rounded border border-[#D8D7CF] cursor-pointer"
-              />
-              <input
-                type="text"
-                value={primaryColor}
-                onChange={(e) => setPrimaryColor(e.target.value)}
-                placeholder="#7C8066"
-                className={`${inputStyles.base} max-w-[200px] font-mono`}
-              />
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {COLOR_PRESETS.map((preset) => (
-                <button
-                  key={preset.value}
-                  type="button"
-                  onClick={() => setPrimaryColor(preset.value)}
-                  className={`flex items-center gap-2 px-3 py-1.5 ${radius.sm} border ${motion.fast} text-[12px] ${
-                    primaryColor === preset.value
-                      ? 'bg-[#171816] text-white border-[#171816]'
-                      : 'bg-white text-[#777870] border-[#D8D7CF] hover:border-[#171816]'
-                  }`}
-                >
-                  <div
-                    className="w-3 h-3 rounded-full border border-black/10"
-                    style={{ backgroundColor: preset.value }}
+            <div className="grid gap-6 md:grid-cols-2">
+              <div>
+                <label htmlFor="appearance-color" className="mb-2 block text-[12px] font-semibold text-[#333530]">Accent color</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    aria-label="Choose accent color"
+                    type="color"
+                    value={hasValidColor ? primaryColor : DEFAULT_COLOR}
+                    onChange={(event) => { setPrimaryColor(event.target.value); setSuccess('') }}
+                    className="h-10 w-11 cursor-pointer rounded-lg border border-[#D8D7CF] bg-white p-1"
                   />
-                  {preset.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Font */}
-          <div>
-            <label className={`block text-[13px] font-medium ${colors.text} mb-3`}>
-              Font
-            </label>
-
-            <select
-              value={font}
-              onChange={(e) => setFont(e.target.value)}
-              className={`${inputStyles.base} max-w-md`}
-            >
-              {SUPPORTED_FONTS.map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-            </select>
-            <p className={`${fonts.mono} text-[11px] ${colors.textSubtle} mt-2`}>
-              Font applies to headings and body text on your portfolio
-            </p>
-          </div>
-
-          {/* Preview Strip */}
-          <div className="pt-4 border-t border-[#D8D7CF]">
-            <p className={`${fonts.mono} text-[11px] uppercase tracking-wider ${colors.accent} mb-3`}>
-              Preview
-            </p>
-            <div
-              className={`bg-[#F5F4EF] ${radius.md} p-6`}
-              style={{ fontFamily: font }}
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <div
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: primaryColor }}
-                />
-                <span className="text-[11px] uppercase tracking-wider font-medium" style={{ color: primaryColor }}>
-                  Available for work
-                </span>
+                  <input
+                    id="appearance-color"
+                    type="text"
+                    value={primaryColor}
+                    onChange={(event) => { setPrimaryColor(event.target.value); setSuccess('') }}
+                    aria-invalid={!hasValidColor}
+                    aria-describedby="color-help"
+                    maxLength={7}
+                    placeholder="#7C8066"
+                    className={`h-10 w-full rounded-lg border bg-white px-3 font-mono text-[12px] uppercase text-[#333530] outline-none transition focus:border-[#7C8066] focus:ring-2 focus:ring-[#7C8066]/15 ${hasValidColor ? 'border-[#D8D7CF]' : 'border-[#C84444]'}`}
+                  />
+                </div>
+                <p id="color-help" className={`mt-1.5 text-[11px] ${hasValidColor ? 'text-[#999994]' : 'text-[#A83636]'}`}>
+                  {hasValidColor ? 'Use a hex value, or choose a curated color below.' : 'Enter a valid 6-digit hex value.'}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {COLOR_PRESETS.map((preset) => (
+                    <button
+                      key={preset.value}
+                      type="button"
+                      onClick={() => { setPrimaryColor(preset.value); setSuccess('') }}
+                      title={preset.name}
+                      aria-label={`${preset.name} accent`}
+                      aria-pressed={primaryColor.toLowerCase() === preset.value.toLowerCase()}
+                      className={`h-7 w-7 rounded-full border-2 p-0.5 transition hover:scale-105 ${primaryColor.toLowerCase() === preset.value.toLowerCase() ? 'border-[#171816]' : 'border-transparent'}`}
+                    >
+                      <span className="block h-full w-full rounded-full border border-black/10" style={{ backgroundColor: preset.value }} />
+                    </button>
+                  ))}
+                </div>
               </div>
-              <h3 className={`${fonts.heading} text-[24px] font-semibold text-[#171816]`}>
-                Your Name
-              </h3>
-              <p className="text-[14px] text-[#777870] mt-2">
-                Full-stack developer passionate about building beautiful products.
-              </p>
+
+              <div>
+                <label htmlFor="appearance-font" className="mb-2 block text-[12px] font-semibold text-[#333530]">Typeface</label>
+                <select
+                  id="appearance-font"
+                  value={font}
+                  onChange={(event) => { setFont(event.target.value); setSuccess('') }}
+                  className="h-10 w-full rounded-lg border border-[#D8D7CF] bg-white px-3 text-[13px] text-[#333530] outline-none transition focus:border-[#7C8066] focus:ring-2 focus:ring-[#7C8066]/15"
+                >
+                  {SUPPORTED_FONTS.map((supportedFont) => (
+                    <option key={supportedFont} value={supportedFont}>{supportedFont}</option>
+                  ))}
+                </select>
+                <p className="mt-2 text-[11px] leading-5 text-[#999994]">Preview the change on the right before applying it to your portfolio.</p>
+                <div className="mt-3 rounded-lg bg-[#F7F7F4] px-3 py-2.5" style={{ fontFamily: font }}>
+                  <p className="text-[14px] font-semibold text-[#333530]">A little type goes a long way.</p>
+                  <p className="mt-0.5 text-[11px] text-[#777870]">Aa Bb Cc · 0123456789</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEEDE8] pt-4">
+              <p className="text-[11px] text-[#999994]">Changes are private until you save and publish.</p>
               <button
-                className={`mt-4 px-4 py-2 ${radius.sm} text-white text-[13px] font-medium`}
-                style={{ backgroundColor: primaryColor }}
+                type="button"
+                onClick={discardChanges}
+                disabled={!hasChanges || saving}
+                className="rounded-lg px-3 py-2 text-[12px] font-medium text-[#66675F] transition hover:bg-[#F5F4EF] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                View Work →
+                Discard changes
               </button>
             </div>
           </div>
+        </section>
 
-          {/* Save Button */}
-          <div className="pt-4 border-t border-[#D8D7CF] flex gap-3">
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className={`${buttonStyles.primary} flex-1 sm:flex-none`}
-            >
-              {saving ? 'Saving...' : 'Save Appearance'}
-            </button>
-            <button
-              onClick={load}
-              disabled={saving}
-              className={buttonStyles.secondary}
-            >
-              Cancel
-            </button>
+        <aside className="min-w-0 xl:sticky xl:top-6">
+          <div className="overflow-hidden rounded-2xl border border-[#D8D7CF] bg-[#ECEBE5] shadow-[0_16px_48px_rgba(23,24,22,0.08)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D8D7CF] bg-white px-4 py-3.5 sm:px-5">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7C8066] opacity-40" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#7C8066]" />
+                  </span>
+                  <h2 className="text-[13px] font-semibold text-[#171816]">Live preview</h2>
+                  {hasChanges && <span className="rounded-full bg-[#FFF3D9] px-2 py-0.5 text-[10px] font-semibold text-[#795A1D]">Unsaved</span>}
+                </div>
+                <p className="mt-1 pl-4 text-[11px] text-[#777870]">
+                  {selectedTheme?.name ?? 'Minimal Light'}{selectedTheme ? ` · ${font}` : ''}
+                </p>
+              </div>
+              <span className="rounded-md border border-[#E1E0DA] bg-[#FAFAF8] px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-[#777870]">Your content</span>
+            </div>
+            <div className="h-[min(74vh,820px)] min-h-130 overflow-y-auto overscroll-contain bg-white">
+              {preview ? (
+                <ThemeComponent data={preview} />
+              ) : (
+                <div className="flex h-full items-center justify-center p-8 text-center text-[13px] text-[#777870]">Preview is unavailable right now.</div>
+              )}
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-[#D8D7CF] bg-white px-4 py-2.5 text-[10px] text-[#999994] sm:px-5">
+              <span>Scroll to explore the full page</span>
+              <span>Changes are not live yet</span>
+            </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import type { PreviewData } from '../../api/userPreview'
+import { getProjectHref, isExternalProjectLink } from './portfolio-links'
 
 export default function ElegantSerif({ data }: { data: PreviewData }) {
   const accent = data.settings.primaryColor || '#7C2D12'
@@ -6,7 +7,7 @@ export default function ElegantSerif({ data }: { data: PreviewData }) {
   return (
     <div
       className="min-h-screen bg-[#FAF7F0] text-[#2A2419]"
-      style={{ fontFamily: 'Georgia, serif' }}
+      style={{ fontFamily: data.settings.font }}
     >
       {/* Header */}
       <header className="border-b border-[#2A2419]/10">
@@ -95,13 +96,13 @@ export default function ElegantSerif({ data }: { data: PreviewData }) {
             {data.projects.map((p) => (
               <a
                 key={p.id}
-                href={p.link || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={getProjectHref(data, p)}
+                target={isExternalProjectLink(data, p) ? '_blank' : undefined}
+                rel={isExternalProjectLink(data, p) ? 'noopener noreferrer' : undefined}
                 className="group block text-center"
               >
                 {p.imageUrl && (
-                  <div className="aspect-[4/3] max-w-2xl mx-auto overflow-hidden bg-[#E8DFCB] mb-8">
+                  <div className="aspect-4/3 max-w-2xl mx-auto overflow-hidden bg-[#E8DFCB] mb-8">
                     <img
                       src={p.imageUrl}
                       alt={p.title}

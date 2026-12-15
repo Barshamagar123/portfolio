@@ -1,4 +1,5 @@
 import type { PreviewData } from '../../api/userPreview'
+import { getProjectHref, isExternalProjectLink } from './portfolio-links'
 
 export default function PastelSoft({ data }: { data: PreviewData }) {
   const accent = data.settings.primaryColor || '#C084FC'
@@ -149,9 +150,9 @@ export default function PastelSoft({ data }: { data: PreviewData }) {
             {data.projects.map((p) => (
               <a
                 key={p.id}
-                href={p.link || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={getProjectHref(data, p)}
+                target={isExternalProjectLink(data, p) ? '_blank' : undefined}
+                rel={isExternalProjectLink(data, p) ? 'noopener noreferrer' : undefined}
                 className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition group"
               >
                 {p.imageUrl && (

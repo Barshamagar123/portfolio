@@ -1,4 +1,5 @@
 import type { PreviewData } from '../../api/userPreview'
+import { getProjectHref, isExternalProjectLink } from './portfolio-links'
 
 export default function NeonCyber({ data }: { data: PreviewData }) {
   const accent = data.settings.primaryColor || '#00FF9D'
@@ -7,7 +8,7 @@ export default function NeonCyber({ data }: { data: PreviewData }) {
     <div
       className="min-h-screen bg-[#0A0A0F] text-[#E0E0E0] relative"
       style={{
-        fontFamily: "'JetBrains Mono', monospace",
+        fontFamily: data.settings.font,
         backgroundImage: `radial-gradient(circle at 20% 30%, ${accent}10 0%, transparent 50%), radial-gradient(circle at 80% 70%, ${accent}08 0%, transparent 50%)`,
       }}
     >
@@ -39,7 +40,7 @@ export default function NeonCyber({ data }: { data: PreviewData }) {
         </p>
 
         <h1
-          className="text-[clamp(40px,8vw,96px)] font-bold leading-[1] tracking-[-0.03em]"
+          className="text-[clamp(40px,8vw,96px)] font-bold leading-none tracking-[-0.03em]"
           style={{
             textShadow: `0 0 40px ${accent}40`,
           }}
@@ -120,9 +121,9 @@ export default function NeonCyber({ data }: { data: PreviewData }) {
             {data.projects.map((p, i) => (
               <a
                 key={p.id}
-                href={p.link || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={getProjectHref(data, p)}
+                target={isExternalProjectLink(data, p) ? '_blank' : undefined}
+                rel={isExternalProjectLink(data, p) ? 'noopener noreferrer' : undefined}
                 className="block group border border-[#1A1A24] hover:border-current transition"
                 style={{ borderColor: `${accent}30` }}
               >
