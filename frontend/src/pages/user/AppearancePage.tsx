@@ -10,7 +10,7 @@ import {
 } from '../../api/userAppearance'
 import { getPreviewData, type PreviewData } from '../../api/userPreview'
 import ThemeCard from '../../components/user/ThemeCard'
-import { getThemeComponent, THEME_MAP } from '../../components/portfolio/theme-map'
+import { getThemeComponent, themeMap } from '../../portfolio/theme-map'
 import { fonts, spacing } from '../../styles/theme'
 
 const COLOR_PRESETS = [
@@ -93,8 +93,8 @@ export default function AppearancePage() {
       ...previewData,
       settings: {
         ...previewData.settings,
-        themeKey: selectedTheme?.templateKey ?? 'minimal-light',
-        themeName: selectedTheme?.name ?? 'Minimal Light',
+        themeKey: selectedTheme?.templateKey ?? 'corporate-clean',
+        themeName: selectedTheme?.name ?? 'Corporate Clean',
         primaryColor: hasValidColor ? primaryColor : (saved?.primaryColor ?? DEFAULT_COLOR),
         font,
       },
@@ -138,7 +138,7 @@ export default function AppearancePage() {
   }
 
   function selectTheme(theme: Theme) {
-    if (!THEME_MAP[theme.templateKey]) return
+    if (!themeMap[theme.templateKey]) return
     setSelectedThemeId(theme.id)
     setSuccess('')
   }
@@ -157,8 +157,8 @@ export default function AppearancePage() {
     )
   }
 
-  const ThemeComponent = getThemeComponent(selectedTheme?.templateKey ?? 'minimal-light')
-  const unsupportedSelection = Boolean(selectedTheme && !THEME_MAP[selectedTheme.templateKey])
+  const ThemeComponent = getThemeComponent(selectedTheme?.templateKey ?? 'corporate-clean')
+  const unsupportedSelection = Boolean(selectedTheme && !themeMap[selectedTheme.templateKey])
 
   return (
     <div className={`${spacing.pagePadding} py-8 lg:py-10 max-w-375 mx-auto`}>
@@ -177,7 +177,7 @@ export default function AppearancePage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/user/preview"
-            state={{ appearanceDraft: { themeKey: selectedTheme?.templateKey ?? 'minimal-light', primaryColor, font } }}
+            state={{ appearanceDraft: { themeKey: selectedTheme?.templateKey ?? 'corporate-clean', primaryColor, font } }}
             className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#D8D7CF] bg-white px-4 text-[13px] font-medium text-[#333530] transition hover:border-[#999994] hover:bg-[#FAFAF8]"
           >
             Open full preview <span aria-hidden="true" className="ml-2">↗</span>
@@ -219,7 +219,7 @@ export default function AppearancePage() {
                 <p className="ml-8 mt-1 text-[12px] leading-5 text-[#777870]">Pick the structure and visual mood that fit your work.</p>
               </div>
               <span className="shrink-0 rounded-full bg-[#F5F4EF] px-2.5 py-1 text-[11px] font-medium text-[#777870]">
-                {data?.themes.filter((theme) => THEME_MAP[theme.templateKey]).length ?? 0} ready to use
+                {data?.themes.filter((theme) => themeMap[theme.templateKey]).length ?? 0} ready to use
               </span>
             </div>
 
@@ -236,7 +236,7 @@ export default function AppearancePage() {
                     key={theme.id}
                     theme={theme}
                     isSelected={selectedThemeId === theme.id}
-                    isAvailable={Boolean(THEME_MAP[theme.templateKey])}
+                    isAvailable={Boolean(themeMap[theme.templateKey])}
                     onSelect={() => selectTheme(theme)}
                   />
                 ))}
@@ -348,7 +348,7 @@ export default function AppearancePage() {
                   {hasChanges && <span className="rounded-full bg-[#FFF3D9] px-2 py-0.5 text-[10px] font-semibold text-[#795A1D]">Unsaved</span>}
                 </div>
                 <p className="mt-1 pl-4 text-[11px] text-[#777870]">
-                  {selectedTheme?.name ?? 'Minimal Light'}{selectedTheme ? ` · ${font}` : ''}
+                  {selectedTheme?.name ?? 'Corporate Clean'}{selectedTheme ? ` · ${font}` : ''}
                 </p>
               </div>
               <span className="rounded-md border border-[#E1E0DA] bg-[#FAFAF8] px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-[#777870]">Your content</span>

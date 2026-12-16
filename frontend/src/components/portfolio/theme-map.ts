@@ -1,28 +1,13 @@
-import type { ComponentType } from 'react'
-import MinimalLight from './MinimalLight'
-import MinimalDark from './MinimalDark'
-import ModernGradient from './ModernGradient'
-import CorporateClean from './CorporateClean'
-import CreativeBold from './CreativeBold'
-import ElegantSerif from './ElegantSerif'
-import NeonCyber from './NeonCyber'
-import PastelSoft from './PastelSoft'
-import type { PreviewData } from '../../api/userPreview'
+import { lazy } from 'react'
 
-export type PortfolioData = PreviewData
-export type ThemeComponent = ComponentType<{ data: PortfolioData }>
+export const themeMap = {
+  'corporate-clean': lazy(() => import('./corporateclean')),
+} as const
 
-export const THEME_MAP: Record<string, ThemeComponent> = {
-  'minimal-light': MinimalLight,
-  'minimal-dark': MinimalDark,
-  'modern-gradient': ModernGradient,
-  'corporate-clean': CorporateClean,
-  'creative-bold': CreativeBold,
-  'elegant-serif': ElegantSerif,
-  'neon-cyber': NeonCyber,
-  'pastel-soft': PastelSoft,
+export type TemplateKey = keyof typeof themeMap
+
+export function getThemeComponent(key: string) {
+  return themeMap[key as TemplateKey] ?? themeMap['corporate-clean']
 }
 
-export function getThemeComponent(themeKey: string): ThemeComponent {
-  return THEME_MAP[themeKey] || MinimalLight
-}
+export const validTemplateKeys = Object.keys(themeMap) as TemplateKey[]
