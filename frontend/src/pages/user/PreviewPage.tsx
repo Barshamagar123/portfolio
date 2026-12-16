@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { getPreviewData, type PreviewData } from '../../api/userPreview'
 import { listThemes, type Theme } from '../../api/userAppearance'
-import { getThemeComponent, THEME_MAP } from '../../components/portfolio/theme-map'
+import { getThemeComponent, isValidThemeKey } from '../../components/portfolio/theme-map'
 import { colors, fonts, radius, motion } from '../../styles/theme'
 import { buttonStyles } from '../../styles/components'
 
@@ -147,7 +147,7 @@ export default function PreviewPage() {
                         <button
                           key={theme.id}
                           onClick={() => handleThemeChange(theme.templateKey)}
-                          disabled={!THEME_MAP[theme.templateKey] || switchingTheme}
+                          disabled={!isValidThemeKey(theme.templateKey) || switchingTheme}
                           className={`w-full text-left px-3 py-2 text-[13px] rounded ${motion.fast} ${
                             selectedThemeKey === theme.templateKey
                               ? 'bg-[#F5F4EF] text-[#171816] font-medium'

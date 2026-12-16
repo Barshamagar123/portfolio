@@ -10,7 +10,7 @@ import {
 } from '../../api/userAppearance'
 import { getPreviewData, type PreviewData } from '../../api/userPreview'
 import ThemeCard from '../../components/user/ThemeCard'
-import { getThemeComponent, themeMap } from '../../portfolio/theme-map'
+import { getThemeComponent, isValidThemeKey } from '../../components/portfolio/theme-map'
 import { fonts, spacing } from '../../styles/theme'
 
 const COLOR_PRESETS = [
@@ -138,7 +138,7 @@ export default function AppearancePage() {
   }
 
   function selectTheme(theme: Theme) {
-    if (!themeMap[theme.templateKey]) return
+    if (!isValidThemeKey(theme.templateKey)) return
     setSelectedThemeId(theme.id)
     setSuccess('')
   }
@@ -158,7 +158,7 @@ export default function AppearancePage() {
   }
 
   const ThemeComponent = getThemeComponent(selectedTheme?.templateKey ?? 'corporate-clean')
-  const unsupportedSelection = Boolean(selectedTheme && !themeMap[selectedTheme.templateKey])
+  const unsupportedSelection = Boolean(selectedTheme && !isValidThemeKey(selectedTheme.templateKey))
 
   return (
     <div className={`${spacing.pagePadding} py-8 lg:py-10 max-w-375 mx-auto`}>
@@ -219,7 +219,7 @@ export default function AppearancePage() {
                 <p className="ml-8 mt-1 text-[12px] leading-5 text-[#777870]">Pick the structure and visual mood that fit your work.</p>
               </div>
               <span className="shrink-0 rounded-full bg-[#F5F4EF] px-2.5 py-1 text-[11px] font-medium text-[#777870]">
-                {data?.themes.filter((theme) => themeMap[theme.templateKey]).length ?? 0} ready to use
+                {data?.themes.filter((theme) => isValidThemeKey(theme.templateKey)).length ?? 0} ready to use
               </span>
             </div>
 
@@ -236,7 +236,7 @@ export default function AppearancePage() {
                     key={theme.id}
                     theme={theme}
                     isSelected={selectedThemeId === theme.id}
-                    isAvailable={Boolean(themeMap[theme.templateKey])}
+                    isAvailable={isValidThemeKey(theme.templateKey)}
                     onSelect={() => selectTheme(theme)}
                   />
                 ))}
